@@ -144,11 +144,13 @@ module docstrings; this file points at them rather than repeating them.
   Each needs a database and its own study index together, from the same
   install: a fresh bundled DB and an older install's index disagree on JST
   chapter ids.
-- **The owner's AI setup** (checked 2026-11-21 in the snap's `settings`
-  table): chat is Groq (`https://api.groq.com/openai/v1`,
-  `openai/gpt-oss-120b`, free tier: 1,000 requests/day, 8,000 tokens/min);
-  embeddings are `embeddinggemma` through skyfire's own Ollama
-  (`http://localhost:11434/v1`). The snap's data is in
+- **The owner's AI setup** (reverted 2026-11-30 in the snap's `settings`
+  table): chat is `gemma3-4b` from the gemma3 inference snap
+  (`http://localhost:8328/v1`); embeddings are `embeddinggemma` through
+  skyfire's own Ollama (`http://localhost:11434/v1`), with the full
+  embeddinggemma study index restored from `backups/`. The previous
+  Groq/Gemini settings are saved in
+  `backups/ai-settings-groq-gemini-2026-11-30.json`. The snap's data is in
   `~/snap/desktop-scriptures/common/`.
 - **Hosted free embeddings don't work for a full index.** Gemini's free tier
   (`gemini-embedding-2`) counts each input text as a request (1,000/day), so
