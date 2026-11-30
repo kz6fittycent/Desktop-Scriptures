@@ -144,9 +144,12 @@ module docstrings; this file points at them rather than repeating them.
   Each needs a database and its own study index together, from the same
   install: a fresh bundled DB and an older install's index disagree on JST
   chapter ids.
-- **The owner's AI setup** (reverted 2026-11-30 in the snap's `settings`
-  table): chat is `gemma3-4b` from the gemma3 inference snap
-  (`http://localhost:8328/v1`); embeddings are `embeddinggemma` through
+- **The owner's AI setup** (2026-11-30, in the snap's `settings` table):
+  chat is `gemma4-e4b` from the gemma4 inference snap
+  (`http://127.0.0.1:8336/v1`; the gemma3 snap is installed but disabled;
+  Talk Prep benchmark 82% on-list, 0 avoid). The snap's llama-server keeps
+  a prompt cache in RAM (8 GB default); a systemd drop-in setting
+  `LLAMA_ARG_CACHE_RAM` caps it. Embeddings are `embeddinggemma` through
   skyfire's own Ollama (`http://localhost:11434/v1`), with the full
   embeddinggemma study index restored from `backups/`. The previous
   Groq/Gemini settings are saved in

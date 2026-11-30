@@ -46,7 +46,7 @@ PROJECT_ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(PROJECT_ROOT / "src"))
 os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 
-from PySide6.QtCore import QCoreApplication, QTimer  # noqa: E402
+from PySide6.QtCore import QCoreApplication, QEventLoop, QTimer  # noqa: E402
 
 from scriptures import study_index, talk_prep  # noqa: E402
 from scriptures.ai_client import AiConfig, embeddings_config  # noqa: E402
@@ -132,12 +132,20 @@ def interview_for(case: dict) -> talk_prep.Interview:
 
 def run_case(app, conn, study, chat, case) -> tuple[list, str]:
     """(results, problem) - the app's own search for one topic."""
+    # A loop and timer of its own per topic: a shared app.quit() let an
+    # earlier topic's timer (or a timed-out search finishing late) end a
+    # later topic's run early, reported as "timed out".
     outcome: list = []
+    loop = QEventLoop()
+    timer = QTimer()
+    timer.setSingleShot(True)
+    timer.timeout.connect(loop.quit)
     search = talk_prep.TalkPrepSearch(conn, study, chat, interview_for(case))
-    search.succeeded.connect(lambda results, _note, _vector: (outcome.append((results, "")), app.quit()))
-    search.failed.connect(lambda message, _key: (outcome.append(([], message)), app.quit()))
-    QTimer.singleShot(TIMEOUT_MS, app.quit)
-    app.exec()
+    search.succeeded.connect(lambda results, _note, _vector: (outcome.append((results, "")), loop.quit()))
+    search.failed.connect(lambda message, _key: (outcome.append(([], message)), loop.quit()))
+    timer.start(TIMEOUT_MS)
+    loop.exec()
+    timer.stop()
     return outcome[0] if outcome else ([], "timed out")
 
 
