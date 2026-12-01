@@ -146,7 +146,7 @@ module docstrings; this file points at them rather than repeating them.
   chapter ids.
 - **The owner's AI setup** (2026-11-30, in the snap's `settings` table):
   chat is `gemma4-e4b` from the gemma4 inference snap
-  (`http://127.0.0.1:8336/v1`; the gemma3 snap is installed but disabled;
+  (`http://127.0.0.1:8336/v1`; the gemma3 snap was removed 2026-11-30;
   Talk Prep benchmark 82% on-list, 0 avoid). The snap's llama-server keeps
   a prompt cache in RAM (8 GB default); a systemd drop-in setting
   `LLAMA_ARG_CACHE_RAM` caps it. Embeddings are `embeddinggemma` through
