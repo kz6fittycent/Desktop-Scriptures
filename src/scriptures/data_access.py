@@ -1271,22 +1271,27 @@ class BomName:
     notes: list[str] = field(default_factory=list)  # study notes: wordplay, titles
     related: list[list] = field(default_factory=list)  # [element, gloss, [names]]
     kind: str = "name"  # or "word"
+    volume: str = "book-of-mormon"  # or "pearl-of-great-price"
 
 
-def get_bom_name(conn: sqlite3.Connection, word: str) -> BomName | None:
-    """The Book of Mormon name (or word) a word is, matched
-    case-insensitively against names and their other forms ("Nephites" ->
-    Nephi). A capitalized word that is a Bible name isn't taken for a Book
-    of Mormon word: "Leah" in Genesis is Jacob's wife, not the silver
-    measure "leah" of Alma 11:17."""
+def get_bom_name(conn: sqlite3.Connection, word: str, volume: str | None = None) -> BomName | None:
+    """The Book of Mormon or Pearl of Great Price name (or word) a word
+    is, matched case-insensitively against names and their other forms
+    ("Nephites" -> Nephi) - `volume`'s entry first, when the same spelling
+    is a name in both (Jershon), then the Book of Mormon's. A capitalized
+    word that is a Bible name isn't taken for a Book of Mormon word:
+    "Leah" in Genesis is Jacob's wife, not the silver measure "leah" of
+    Alma 11:17."""
     word = word.strip()
     if not word:
         return None
     row = conn.execute(
-        "SELECT name, tier, meaning, reference, strongs, proposals, sources, people, notes, related, kind "
+        "SELECT name, tier, meaning, reference, strongs, proposals, sources, people, notes, related, kind, volume "
         "FROM bom_names WHERE LOWER(name) = LOWER(?) OR (',' || LOWER(forms) || ',') LIKE ? "
-        "ORDER BY kind = 'word'",  # a name before a word that shares its spelling
-        (word, f"%,{word.lower()},%"),
+        # This volume's first, then the Book of Mormon's; a name before a
+        # word that shares its spelling (Shum the land, shum the measure).
+        "ORDER BY volume != ?, volume != 'book-of-mormon', kind = 'word'",
+        (word, f"%,{word.lower()},%", volume or "book-of-mormon"),
     ).fetchone()
     if row is None:
         return None
@@ -1297,16 +1302,16 @@ def get_bom_name(conn: sqlite3.Connection, word: str) -> BomName | None:
     return BomName(
         row[0], row[1], row[2], row[3], [s for s in row[4].split(",") if s],
         json.loads(row[5] or "[]"), json.loads(row[6] or "[]"), row[7],
-        json.loads(row[8] or "[]"), json.loads(row[9] or "[]"), row[10],
+        json.loads(row[8] or "[]"), json.loads(row[9] or "[]"), row[10], row[11],
     )
 
 
-def get_bom_name_links(conn: sqlite3.Connection) -> dict[str, tuple[str, str]]:
-    """Every spelling of a Book of Mormon name as it appears in the text
+def get_bom_name_links(conn: sqlite3.Connection, volume: str = "book-of-mormon") -> dict[str, tuple[str, str]]:
+    """Every spelling of a name in `volume` as it appears in the text
     ("Zarahemla", "Nephites", "deseret") -> (the name, its short meaning),
     for marking names as links in the reading view."""
     links: dict[str, tuple[str, str]] = {}
-    for name, meaning, forms in conn.execute("SELECT name, meaning, forms FROM bom_names"):
+    for name, meaning, forms in conn.execute("SELECT name, meaning, forms FROM bom_names WHERE volume = ?", (volume,)):
         for spelling in [name, *[f for f in forms.split(",") if f]]:
             links[spelling] = (name, meaning)
     return links

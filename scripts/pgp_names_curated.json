@@ -1,0 +1,527 @@
+{
+  "_note": "Curated Pearl of Great Price names, from Moses and Abraham - see scripts/build_bom_names.py's docstring for the tiers and rules, which are the Book of Mormon's. Meanings and proposals are this project's own summaries of the sources; most come from BYU's Book of Mormon Onomasticon, which covers these names too, and each links its page unless \"onomasticon\" is false. \"strongs\" links lexicon entries outright (Sechem, the Bible's Shechem).",
+  "names": {
+    "Chaldees": {
+      "tier": "biblical",
+      "reference": "Abraham 2:1",
+      "strongs": [
+        "H3778"
+      ],
+      "onomasticon": false,
+      "meaning": ""
+    },
+    "Egyptus": {
+      "tier": "defined",
+      "reference": "Abraham 1:23",
+      "meaning": "in Chaldean, \"Egypt\" - \"which signifies that which is forbidden\" (Abraham 1:23)",
+      "notes": [
+        "The name of Ham's wife and of their daughter, who discovered the land of Egypt; her eldest son was the first Pharaoh (Abraham 1:23-25)."
+      ],
+      "proposals": [
+        {
+          "meaning": "Egypt - from the name of Memphis, \"house of the spirit of Ptah\", which became Greek Aigyptos",
+          "origin": "Egyptian Ḥwt-kȝ-Ptḥ"
+        },
+        {
+          "meaning": "\"forbidden\" - perhaps by way of Egyptian wʿbt, holy, which became Hebrew tôʿēbâ, abomination (H8441)",
+          "origin": "Egyptian and Hebrew"
+        }
+      ]
+    },
+    "Elkenah": {
+      "tier": "proposed",
+      "reference": "Abraham 1:6",
+      "meaning": "uncertain - perhaps \"God has created\", like the Bible's Elkanah",
+      "notes": [
+        "One of the idolatrous gods Abraham's fathers worshipped (Abraham 1:6, 17); its priest tried to sacrifice Abraham (Abraham 1:7; Facsimile 1, figures 3 and 5)."
+      ],
+      "proposals": [
+        {
+          "meaning": "God has created, or possessed - the same name as Elkanah (H511)",
+          "origin": "Hebrew ʾēl, God (H410) + qānâ, to create or possess"
+        },
+        {
+          "meaning": "El, creator of the earth - a short form of the title in Genesis 14:19",
+          "origin": "Hebrew ʾēl qōnēh"
+        },
+        {
+          "meaning": "the Canaanite high god El",
+          "origin": "Canaanite religion",
+          "proponent": "Kevin Barney"
+        }
+      ]
+    },
+    "Ethiopia": {
+      "tier": "biblical",
+      "reference": "Moses 3:13",
+      "strongs": [
+        "H3568"
+      ],
+      "onomasticon": false,
+      "meaning": "",
+      "notes": [
+        "The Hebrew is Cush (Genesis 2:13)."
+      ]
+    },
+    "gnolaum": {
+      "kind": "word",
+      "tier": "defined",
+      "reference": "Abraham 3:18",
+      "meaning": "eternal",
+      "proposals": [
+        {
+          "meaning": "eternity, everlasting",
+          "origin": "Hebrew ʿôlām, eternity (H5769)"
+        }
+      ]
+    },
+    "Hai": {
+      "tier": "biblical",
+      "reference": "Abraham 2:20",
+      "strongs": [
+        "H5857"
+      ],
+      "onomasticon": false,
+      "meaning": "",
+      "notes": [
+        "The Bible's Ai; the King James Version also spells it Hai (Genesis 12:8)."
+      ]
+    },
+    "Hanannihah": {
+      "tier": "unknown",
+      "reference": "Moses 7:9",
+      "onomasticon": false,
+      "meaning": "one of the lands Enoch saw - its meaning isn't known"
+    },
+    "Haner": {
+      "tier": "proposed",
+      "reference": "Moses 7:9",
+      "meaning": "uncertain - perhaps \"the lamp\"",
+      "proposals": [
+        {
+          "meaning": "the lamp, the light - compare the Bible's Ner and Abner (H74)",
+          "origin": "Hebrew ha-, the + nēr, lamp (H5216)"
+        }
+      ]
+    },
+    "Heni": {
+      "tier": "proposed",
+      "reference": "Moses 7:9",
+      "meaning": "uncertain - perhaps \"favor\"",
+      "proposals": [
+        {
+          "meaning": "favor, grace",
+          "origin": "Hebrew ḥēn, favor (H2580)"
+        },
+        {
+          "meaning": "praise, rejoicing",
+          "origin": "Egyptian hnw, praise"
+        },
+        {
+          "meaning": "tent-dwellers",
+          "origin": "Egyptian hni, related to Hebrew ḥānâ, to pitch a tent",
+          "proponent": "Val Sederholm"
+        }
+      ]
+    },
+    "Hiddekel": {
+      "tier": "biblical",
+      "reference": "Moses 3:14",
+      "strongs": [
+        "H2313"
+      ],
+      "onomasticon": false,
+      "meaning": "",
+      "notes": [
+        "A river of Eden - the Tigris (Genesis 2:14)."
+      ]
+    },
+    "Jehovah": {
+      "tier": "biblical",
+      "reference": "Abraham 1:16",
+      "strongs": [
+        "H3068"
+      ],
+      "onomasticon": false,
+      "meaning": "the Lord's own name - \"(the) self-existent or eternal\"",
+      "notes": [
+        "\"My name is Jehovah\" (Abraham 1:16; 2:8). The King James Version usually prints it \"the LORD\"."
+      ]
+    },
+    "Jershon": {
+      "tier": "hebrew_root",
+      "meaning": "place of inheritance",
+      "reference": "Abraham 2:16",
+      "proposals": [
+        {
+          "meaning": "place of inheritance",
+          "origin": "Hebrew yāraš, to inherit or possess (H3423), with the place ending -ōn",
+          "proponent": "John A. Tvedtnes and Jo Ann Hackett"
+        }
+      ],
+      "notes": [
+        "A place on Abraham's road from Haran to Canaan (Abraham 2:16-18). The Nephites gave the same name to the land they gave the people of Ammon \"for an inheritance\" (Alma 27:22)."
+      ]
+    },
+    "Kokaubeam": {
+      "tier": "defined",
+      "reference": "Abraham 3:13",
+      "meaning": "stars, or all the great lights in the firmament",
+      "proposals": [
+        {
+          "meaning": "stars",
+          "origin": "Hebrew kôḵāḇîm, the plural of kôḵāḇ, star (H3556)"
+        }
+      ]
+    },
+    "Kokob": {
+      "tier": "defined",
+      "reference": "Abraham 3:13",
+      "meaning": "star",
+      "proposals": [
+        {
+          "meaning": "star",
+          "origin": "Hebrew kôḵāḇ, star (H3556)"
+        }
+      ]
+    },
+    "Kolob": {
+      "tier": "hebrew_root",
+      "reference": "Abraham 3:3",
+      "meaning": "near - the great star named \"because it is near unto me\" (Abraham 3:3, 16)",
+      "notes": [
+        "The greatest of the stars, nearest the throne of God, and the first in government; one revolution of Kolob is a thousand years of the Lord's time (Abraham 3:2-4, 9, 16)."
+      ],
+      "proposals": [
+        {
+          "meaning": "near - the reason the Lord gives for its name",
+          "origin": "Hebrew qārôḇ, near (H7138)"
+        },
+        {
+          "meaning": "heart - from Arabic star names like Qalb al-ʿAqrab",
+          "origin": "Arabic qalb, heart"
+        },
+        {
+          "meaning": "the dog - Sirius, the Dog Star",
+          "origin": "Arabic al-kalb, the dog",
+          "proponent": "Pedro A. Olavarria"
+        }
+      ]
+    },
+    "Korash": {
+      "tier": "proposed",
+      "reference": "Abraham 1:6",
+      "meaning": "uncertain",
+      "notes": [
+        "An idolatrous god (Abraham 1:6, 13, 17; Facsimile 1, figure 8)."
+      ],
+      "proposals": [
+        {
+          "meaning": "part of a holy place where sacrifices were made",
+          "origin": "Ugaritic qrš"
+        },
+        {
+          "meaning": "spirit of the south",
+          "origin": "Egyptian kȝ-rs (a reconstruction)"
+        },
+        {
+          "meaning": "like a head",
+          "origin": "Hebrew kə-rōʾš (a reconstruction)"
+        }
+      ]
+    },
+    "Libnah": {
+      "tier": "biblical",
+      "reference": "Abraham 1:6",
+      "strongs": [
+        "H3841"
+      ],
+      "onomasticon": false,
+      "meaning": "",
+      "notes": [
+        "In Abraham, an idolatrous god (Abraham 1:6, 13, 17; Facsimile 1, figure 6). In the Bible, Libnah is a camp in the wilderness and a town of Judah."
+      ]
+    },
+    "Mahan": {
+      "tier": "proposed",
+      "reference": "Moses 5:31",
+      "meaning": "uncertain - the title Cain took as master of the secret of murder for gain",
+      "notes": [
+        "\"Truly I am Mahan, the master of this great secret\" (Moses 5:31). Lamech later took the title too, \"after the manner of Cain\" (Moses 5:49)."
+      ],
+      "proposals": [
+        {
+          "meaning": "great one, or an ecstatic priest",
+          "origin": "Sumerian and Akkadian maḫ, highest; maḫḫû, ecstatic prophet"
+        },
+        {
+          "meaning": "to wipe out, to smite",
+          "origin": "Hebrew māḥâ, to wipe or strike (H4229)"
+        },
+        {
+          "meaning": "compared with the name MḤWY in the Aramaic Enoch fragments from Qumran",
+          "origin": "Aramaic",
+          "proponent": "Hugh W. Nibley"
+        }
+      ]
+    },
+    "Mahijah": {
+      "tier": "proposed",
+      "reference": "Moses 6:40",
+      "meaning": "uncertain - a man who came to question Enoch",
+      "notes": [
+        "In the Aramaic Book of Giants, found among the Dead Sea Scrolls, a giant named Mahawai (MHWY) is sent to question Enoch, as Mahijah does in Moses 6:40."
+      ],
+      "proposals": [
+        {
+          "meaning": "the same name as Mahawai of the Book of Giants",
+          "origin": "Aramaic MHWY",
+          "proponent": "Hugh W. Nibley"
+        },
+        {
+          "meaning": "smitten, wiped out",
+          "origin": "Hebrew māḥâ, to wipe or strike (H4229)"
+        },
+        {
+          "meaning": "ecstatic prophet",
+          "origin": "maḫḫû, a prophet at Ebla and Mari"
+        }
+      ]
+    },
+    "Mahmackrah": {
+      "tier": "proposed",
+      "reference": "Abraham 1:6",
+      "meaning": "uncertain - perhaps containing the Egyptian word for \"north\"",
+      "notes": [
+        "An idolatrous god (Abraham 1:6, 13, 17; Facsimile 1, figure 7)."
+      ],
+      "proposals": [
+        {
+          "meaning": "includes \"north\"",
+          "origin": "Egyptian mḥt, north"
+        }
+      ]
+    },
+    "Mahujael": {
+      "tier": "biblical",
+      "reference": "Moses 5:43",
+      "strongs": [
+        "H4232"
+      ],
+      "meaning": "",
+      "notes": [
+        "The Bible spells him Mehujael, son of Irad and father of Methusael (Genesis 4:18)."
+      ]
+    },
+    "Mahujah": {
+      "tier": "proposed",
+      "reference": "Moses 7:2",
+      "meaning": "uncertain - the place where Enoch stood when a voice called him to Mount Simeon",
+      "notes": [
+        "Spelled almost like Mahijah, the man who questioned Enoch (Moses 6:40)."
+      ],
+      "proposals": [
+        {
+          "meaning": "smitten by the Lord",
+          "origin": "Hebrew māḥâ, to wipe or strike (H4229), with -yah, the Lord"
+        },
+        {
+          "meaning": "the same name as Mahawai of the Book of Giants",
+          "origin": "Aramaic MHWY",
+          "proponent": "Hugh W. Nibley"
+        }
+      ]
+    },
+    "Olea": {
+      "tier": "defined",
+      "reference": "Abraham 3:13",
+      "meaning": "the moon",
+      "proposals": [
+        {
+          "meaning": "moon - like the moon-words of Egypt and its neighbors",
+          "origin": "Egyptian iʿḥ, moon; compare Hebrew yārēaḥ (H3394)"
+        }
+      ]
+    },
+    "Olishem": {
+      "tier": "proposed",
+      "reference": "Abraham 1:10",
+      "meaning": "a plain, at whose head stood Potiphar's Hill (Abraham 1:10)",
+      "proposals": [
+        {
+          "meaning": "Ulisum, a place in northwest Syria named in the inscriptions of the Akkadian king Naram-Sin (about 2250-2150 BC)",
+          "origin": "Akkadian Ulisum",
+          "proponent": "John M. Lundquist, Paul Y. Hoskisson, John Gee, and others"
+        }
+      ]
+    },
+    "Omner": {
+      "tier": "proposed",
+      "meaning": "uncertain - perhaps \"the (divine) kinsman is light\"",
+      "reference": "Moses 7:9",
+      "proposals": [
+        {
+          "meaning": "the (divine) kinsman is light - like Abner, \"father is light\"",
+          "origin": "Hebrew ʿam, kinsman (H5971) + nēr, lamp or light (H5216); Abner, H74",
+          "proponent": "Jo Ann Hackett"
+        }
+      ],
+      "notes": [
+        "A land Enoch saw (Moses 7:9). The Book of Mormon has a man of the same name, a son of King Mosiah (Mosiah 27:34)."
+      ]
+    },
+    "Onitah": {
+      "tier": "proposed",
+      "reference": "Abraham 1:11",
+      "meaning": "uncertain",
+      "notes": [
+        "A man of royal descent from Ham, whose three daughters were sacrificed on the altar for refusing to worship idols (Abraham 1:11)."
+      ],
+      "proposals": [
+        {
+          "meaning": "pillar of the land",
+          "origin": "Demotic Egyptian ʾwn tȝ"
+        },
+        {
+          "meaning": "land of Heliopolis (On)",
+          "origin": "Egyptian ʾIwnw-tȝ (a reconstruction)"
+        },
+        {
+          "meaning": "sound, whole",
+          "origin": "Middle Egyptian ʿndi",
+          "proponent": "Val Sederholm"
+        }
+      ]
+    },
+    "Pison": {
+      "tier": "biblical",
+      "reference": "Moses 3:11",
+      "strongs": [
+        "H6376"
+      ],
+      "onomasticon": false,
+      "meaning": "",
+      "notes": [
+        "A river of Eden (Genesis 2:11)."
+      ]
+    },
+    "Potiphar": {
+      "tier": "biblical",
+      "reference": "Abraham 1:10",
+      "strongs": [
+        "H6318"
+      ],
+      "onomasticon": false,
+      "meaning": "",
+      "notes": [
+        "In Abraham, \"Potiphar's Hill\" is where the altar stood, in the land of Ur of Chaldea, at the head of the plain of Olishem (Abraham 1:10, 20). In the Bible, Potiphar is the Egyptian officer who bought Joseph (Genesis 39:1)."
+      ]
+    },
+    "Rahleenos": {
+      "tier": "defined",
+      "reference": "Abraham 1:14",
+      "meaning": "hieroglyphics - the Chaldeans' word for figures like those at the beginning of the book",
+      "proposals": [
+        {
+          "meaning": "the language of Re",
+          "origin": "Egyptian Rʿ-ns",
+          "proponent": "Robert Boylan"
+        },
+        {
+          "meaning": "speech, designs",
+          "origin": "Luwian lalinas",
+          "proponent": "Val Sederholm"
+        }
+      ]
+    },
+    "Sechem": {
+      "tier": "biblical",
+      "reference": "Abraham 2:18",
+      "strongs": [
+        "H7927"
+      ],
+      "meaning": "",
+      "notes": [
+        "The Bible's Shechem, where Abraham also stopped in the plain of Moreh (Genesis 12:6)."
+      ]
+    },
+    "Shagreel": {
+      "tier": "proposed",
+      "reference": "Abraham 1:9",
+      "meaning": "a god of the sun (Abraham 1:9) - the name perhaps means \"gates of God\"",
+      "proposals": [
+        {
+          "meaning": "gates of God - like Babylon, \"gate of God\"",
+          "origin": "Hebrew šaʿărê, gates (H8179) + ʾēl, God (H410)"
+        },
+        {
+          "meaning": "gate",
+          "origin": "Egyptian ša-ʿa-ra, borrowed from Semitic"
+        },
+        {
+          "meaning": "the minor Ugaritic god Šgr",
+          "origin": "Ugaritic"
+        }
+      ]
+    },
+    "Sharon": {
+      "tier": "biblical",
+      "reference": "Moses 7:9",
+      "strongs": [
+        "H8289"
+      ],
+      "onomasticon": false,
+      "meaning": "",
+      "notes": [
+        "In Moses 7:9, one of the lands Enoch saw. In the Bible, the coastal plain of Israel (Isaiah 35:2)."
+      ]
+    },
+    "Shinehah": {
+      "tier": "defined",
+      "reference": "Abraham 3:13",
+      "meaning": "the sun",
+      "notes": [
+        "The Doctrine and Covenants uses the name too: \"Olaha Shinehah\" (D&C 117:8)."
+      ],
+      "proposals": [
+        {
+          "meaning": "the circuit of eternity - the sun's course",
+          "origin": "Egyptian šnw, circuit + nḥḥ, eternity",
+          "proponent": "Hugh W. Nibley"
+        },
+        {
+          "meaning": "the celestial waterway",
+          "origin": "Egyptian š-n-ḫȝ (a reconstruction)",
+          "proponent": "John Gee"
+        }
+      ]
+    },
+    "Shulon": {
+      "tier": "unknown",
+      "reference": "Moses 6:17",
+      "onomasticon": false,
+      "meaning": "the land Enos and \"the residue of the people of God\" left for a land of promise - its meaning isn't known"
+    },
+    "Shum": {
+      "tier": "unknown",
+      "reference": "Moses 7:5",
+      "onomasticon": false,
+      "meaning": "a valley, and the people who lived there in tents, that Enoch saw - its meaning isn't known",
+      "notes": [
+        "The people of Shum were destroyed by the people of Canaan (Moses 7:7). The Nephites had a gold measure called a shum (Alma 11:5); whether the words are related isn't known."
+      ]
+    },
+    "Ur": {
+      "tier": "biblical",
+      "reference": "Abraham 1:20",
+      "strongs": [
+        "H218"
+      ],
+      "onomasticon": false,
+      "meaning": "",
+      "notes": [
+        "Abraham's homeland, Ur of the Chaldees (Abraham 1:20; 2:4; Genesis 11:31)."
+      ]
+    }
+  }
+}

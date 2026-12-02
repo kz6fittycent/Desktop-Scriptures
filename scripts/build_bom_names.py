@@ -1,6 +1,9 @@
-"""Build (or refresh) the Book of Mormon names table - each proper name in
-the Book of Mormon with what's known of its meaning, labeled by how
-confident that meaning is - into data/scriptures.db's bom_names table.
+"""Build (or refresh) the names table - each proper name in the Book of
+Mormon and the Pearl of Great Price with what's known of its meaning,
+labeled by how confident that meaning is - into data/scriptures.db's
+bom_names table (named before the Pearl of Great Price joined it; each
+row's `volume` says which book of scripture it belongs to, so Jershon
+the Nephite land and Jershon on Abraham's road are separate cards).
 
     python3 scripts/build_bom_names.py [path-to-db]
 
@@ -23,6 +26,12 @@ and measures of Alma 11 (senine, limnah, onti...). They carry "kind":
 silver measure, isn't mistaken for Leah in Genesis), and their card says
 "word" rather than "name". The measures are "defined": Alma 11 gives
 each one's value, though not its origin.
+
+PEARL OF GREAT PRICE: names from Moses, Abraham, and Joseph
+Smith--Matthew, found the same way. Biblical ones link their lexicon
+entry; the rest (Mahijah, Kolob, Elkenah...) are curated in
+scripts/pgp_names_curated.json, most from the Onomasticon, which covers
+them too. Abraham defines several itself (Kokob, "star" - Abraham 3:13).
 
 A name with none of these has no entry yet - "not yet researched" - which
 is not the same claim as "unknown".
@@ -93,50 +102,83 @@ FORMS = {
     "Anti-Nephi-Lehies": "Anti-Nephi-Lehi",
 }
 
-# Hand-curated entries (scripts/bom_names_curated.json). "reference" is
-# where the text defines it (defined) or a representative occurrence.
-# Proposals: most likely first, in our own words; a Strong's number in
-# "origin" links to that lexicon entry. A proponent is named only where
-# the source names them (the Onomasticon's initials - JH, JAT, RFS... -
-# are spelled out from its Scholars page).
-_CURATED_FILE = json.loads((PROJECT_ROOT / "scripts" / "bom_names_curated.json").read_text(encoding="utf-8"))
-CURATED: dict[str, dict] = _CURATED_FILE["names"]
+# Pearl of Great Price group forms -> their name.
+PGP_FORMS = {
+    "Canaanites": "Canaan", "Chaldeans": "Chaldea", "Chaldean": "Chaldea", "Egyptians": "Egypt",
+    "Egyptian": "Egypt", "Pharaohs": "Pharaoh",
+}
+
+# Hand-curated entries (scripts/bom_names_curated.json, pgp_names_curated.json).
+# "reference" is where the text defines it (defined) or a representative
+# occurrence. Proposals: most likely first, in our own words; a Strong's
+# number in "origin" links to that lexicon entry ("strongs" links entries
+# outright - Sechem, Shechem). A proponent is named only where the source
+# names them (the Onomasticon's initials - JH, JAT, RFS... - are spelled
+# out from its Scholars page). "onomasticon": false where the Onomasticon
+# has no page for it.
+def _curated(file_name: str) -> dict:
+    return json.loads((PROJECT_ROOT / "scripts" / file_name).read_text(encoding="utf-8"))
+
+
+_BOM_FILE = _curated("bom_names_curated.json")
+_PGP_FILE = _curated("pgp_names_curated.json")
+CURATED: dict[str, dict] = _BOM_FILE["names"]
 # Names sharing consonants or an element ("m-l-k", "ze-"): Hebrew of Lehi's
 # day was written without vowels, so shared consonants may mean a shared
 # root. Each member's card lists the others.
-FAMILIES: list[dict] = _CURATED_FILE["families"]
+FAMILIES: list[dict] = _BOM_FILE["families"]
+
+# Each volume whose names get cards. The Pearl of Great Price's are from
+# Moses, Abraham, and Joseph Smith--Matthew; Joseph Smith--History's
+# modern names (Palmyra, Cowdery) aren't linked. Every Book of Mormon name
+# links its Onomasticon page; a Pearl of Great Price name only when curated
+# (the Onomasticon covers its own names, not its biblical ones).
+VOLUMES = {
+    "book-of-mormon": {
+        "books": None, "forms": FORMS, "curated": CURATED, "families": FAMILIES, "onomasticon": "all",
+    },
+    "pearl-of-great-price": {
+        "books": ("Moses", "Abraham", "Joseph Smith--Matthew"), "forms": PGP_FORMS,
+        "curated": _PGP_FILE["names"], "families": [], "onomasticon": "curated",
+    },
+}
 
 STRONGS_RE = re.compile(r"\b[HG]\d{1,4}\b")
 TIERS = ("defined", "biblical", "hebrew_root", "proposed", "unknown")
 
 
-def _texts(conn: sqlite3.Connection, volume_slug: str) -> list[tuple[str, str]]:
-    return conn.execute(
-        "SELECT v.reference, v.text FROM verses v JOIN chapters c ON c.id = v.chapter_id "
+def _texts(conn: sqlite3.Connection, volume_slug: str, books: tuple | None = None) -> list[tuple[str, str]]:
+    rows = conn.execute(
+        "SELECT v.reference, v.text, b.name FROM verses v JOIN chapters c ON c.id = v.chapter_id "
         "JOIN books b ON b.id = c.book_id JOIN volumes vol ON vol.id = b.volume_id "
         "WHERE vol.slug = ? ORDER BY v.id",
         (volume_slug,),
     ).fetchall()
+    return [(ref, text) for ref, text, book in rows if books is None or book in books]
 
 
-def extract_names(conn: sqlite3.Connection) -> dict[str, dict]:
-    """Base name -> {"forms": [...], "first": reference, "count": n}."""
-    bom = _texts(conn, "book-of-mormon")
+def extract_names(conn: sqlite3.Connection, volume_slug: str = "book-of-mormon") -> dict[str, dict]:
+    """Base name -> {"forms": [...], "first": reference, "count": n}. A
+    word used in lowercase in this volume or the Bible isn't a name (so
+    the land of Shum in Moses 7 counts, though "shum" is a Nephite
+    measure)."""
+    config = VOLUMES[volume_slug]
+    texts = _texts(conn, volume_slug, config["books"])
     bible = _texts(conn, "holy-bible")
     lowercase = set()
-    for _ref, text in bom + bible:
+    for _ref, text in _texts(conn, volume_slug) + bible:
         # A lowercase word on its own - not the tail of a hyphenated
         # place name like "Ramath-lehi".
         lowercase.update(re.findall(r"(?<![A-Za-z-])[a-z][a-z]+\b", text))
     found: dict[str, dict] = {}
-    for reference, text in bom:
+    for reference, text in texts:
         for match in re.finditer(r"\b[A-Z][a-z]+(?:-[A-Za-z][a-z]+)*\b", text):
             word = match.group(0)
             if (word.lower() in lowercase and word not in ALSO_WORDS) or word in NOT_NAMES:
                 continue
             # Sentence-initial capitals of ordinary words were filtered by
             # the lowercase check; names stay.
-            base = FORMS.get(word, word)
+            base = config["forms"].get(word, word)
             entry = found.setdefault(base, {"forms": set(), "first": reference, "count": 0})
             entry["forms"].add(word)
             entry["count"] += 1
@@ -172,45 +214,52 @@ def in_bible(conn: sqlite3.Connection, name: str) -> bool:
     )
 
 
-def build(conn: sqlite3.Connection) -> Counter:
-    names = extract_names(conn)
-    bom = _texts(conn, "book-of-mormon")
-    for name in CURATED:
+def build_volume(conn: sqlite3.Connection, volume_slug: str) -> list[tuple]:
+    """The bom_names rows for one volume's names and words."""
+    config = VOLUMES[volume_slug]
+    curated_names: dict[str, dict] = config["curated"]
+    where = "the Book of Mormon" if volume_slug == "book-of-mormon" else "the Pearl of Great Price"
+    names = extract_names(conn, volume_slug)
+    texts = _texts(conn, volume_slug, config["books"])
+    for name in curated_names:
         if name in names:
             continue
         # Some defined words are lowercase in the text ("carry with them
         # deseret" - Ether 2:3), so never picked up as capitalized names.
         pattern = re.compile(rf"\b{re.escape(name)}\b", re.IGNORECASE)
-        hits = [ref for ref, text in bom if pattern.search(text)]
+        hits = [ref for ref, text in texts if pattern.search(text)]
         if not hits:
-            raise SystemExit(f"Curated name {name!r} wasn't found in the Book of Mormon text")
-        names[name] = {"forms": {name.lower()}, "first": hits[0], "count": len(hits)}
-    for name, curated in CURATED.items():
+            raise SystemExit(f"Curated name {name!r} wasn't found in the text of {where}")
+        names[name] = {"forms": {name.lower()} - {name}, "first": hits[0], "count": len(hits)}
+    for name, curated in curated_names.items():
         # Other spellings: plurals ("senums"), and lowercase money uses of
         # a name ("an amnor of silver"). Each must be in the text as given.
         for form in curated.get("forms", []):
-            if not any(re.search(rf"\b{re.escape(form)}\b", text) for _ref, text in bom):
-                raise SystemExit(f"{name}: form {form!r} isn't in the Book of Mormon text")
+            if not any(re.search(rf"\b{re.escape(form)}\b", text) for _ref, text in texts):
+                raise SystemExit(f"{name}: form {form!r} isn't in the text of {where}")
             names[name]["forms"].add(form)
     related: dict[str, list] = {}
-    for family in FAMILIES:
+    for family in config["families"]:
         for member in family["names"]:
             if member not in names:
-                raise SystemExit(f"Family {family['element']}: {member!r} isn't a Book of Mormon name")
+                raise SystemExit(f"Family {family['element']}: {member!r} isn't a name in {where}")
             others = [n for n in family["names"] if n != member]
             related.setdefault(member, []).append([family["element"], family["gloss"], others])
     rows = []
     for name in sorted(names):
         family_json = json.dumps(related.get(name, []), ensure_ascii=False)
         info = names[name]
-        curated = CURATED.get(name)
-        page = ONOMASTICON_PAGES.get(name, name.upper())
-        onomasticon = [f"Book of Mormon Onomasticon: {page}", ONOMASTICON + page]
+        curated = curated_names.get(name)
+        page = (curated or {}).get("onomasticon_page") or ONOMASTICON_PAGES.get(name, name.upper())
+        wants_page = config["onomasticon"] == "all" or (curated and curated.get("onomasticon", True))
+        onomasticon = [[f"Book of Mormon Onomasticon: {page}", ONOMASTICON + page]] if wants_page else []
         strongs = biblical_strongs(conn, name)
+        forms = ",".join(sorted(info["forms"] - {name}))
         if curated:
             tier = curated["tier"]
             assert tier in TIERS, (name, tier)
-            linked = [n for p in curated.get("proposals", []) for n in STRONGS_RE.findall(p.get("origin", ""))]
+            linked = list(curated.get("strongs", []))
+            linked += [n for p in curated.get("proposals", []) for n in STRONGS_RE.findall(p.get("origin", ""))]
             cited = linked + [n for text in curated.get("notes", []) for n in STRONGS_RE.findall(text)]
             cited += [n for _element, gloss, _others in related.get(name, []) for n in STRONGS_RE.findall(gloss)]
             for number in cited:
@@ -220,26 +269,33 @@ def build(conn: sqlite3.Connection) -> Counter:
             rows.append((
                 name, tier, curated.get("meaning", ""), curated.get("reference", info["first"]),
                 ",".join(linked), json.dumps(curated.get("proposals", []), ensure_ascii=False),
-                json.dumps(curated.get("sources", []) + [onomasticon], ensure_ascii=False),
-                ",".join(sorted(info["forms"] - {name})), curated.get("people", ""),
+                json.dumps(curated.get("sources", []) + onomasticon, ensure_ascii=False),
+                forms, curated.get("people", ""),
                 json.dumps(curated.get("notes", []), ensure_ascii=False), family_json,
-                curated.get("kind", "name"),
+                curated.get("kind", "name"), volume_slug,
             ))
         elif strongs or in_bible(conn, name):
-            rows.append((name, "biblical", "", info["first"], ",".join(strongs), "[]", json.dumps([onomasticon]),
-                         ",".join(sorted(info["forms"] - {name})), "", "[]", family_json, "name"))
+            rows.append((name, "biblical", "", info["first"], ",".join(strongs), "[]", json.dumps(onomasticon),
+                         forms, "", "[]", family_json, "name", volume_slug))
         else:
             # Not yet researched: kept so its forms resolve, with no tier.
-            rows.append((name, "", "", info["first"], "", "[]", json.dumps([onomasticon]),
-                         ",".join(sorted(info["forms"] - {name})), "", "[]", family_json, "name"))
+            rows.append((name, "", "", info["first"], "", "[]", json.dumps(onomasticon),
+                         forms, "", "[]", family_json, "name", volume_slug))
+    return rows
+
+
+def build(conn: sqlite3.Connection) -> dict[str, Counter]:
+    """Every volume's rows, replacing what bom_names held. Returns each
+    volume's count by tier."""
+    rows = {slug: build_volume(conn, slug) for slug in VOLUMES}
     conn.execute("DELETE FROM bom_names")
     conn.executemany(
         "INSERT INTO bom_names (name, tier, meaning, reference, strongs, proposals, sources, forms, people, notes, "
-        "related, kind) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
-        rows,
+        "related, kind, volume) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+        [row for volume_rows in rows.values() for row in volume_rows],
     )
     conn.commit()
-    return Counter(r[1] or "not yet researched" for r in rows)
+    return {slug: Counter(r[1] or "not yet researched" for r in volume_rows) for slug, volume_rows in rows.items()}
 
 
 def main() -> None:
@@ -248,7 +304,8 @@ def main() -> None:
     counts = build(conn)
     compact(conn)
     conn.close()
-    print(f"Wrote {sum(counts.values())} Book of Mormon names to {db_path}: {dict(counts)}")
+    for slug, volume_counts in counts.items():
+        print(f"{slug}: wrote {sum(volume_counts.values())} names to {db_path}: {dict(volume_counts)}")
 
 
 if __name__ == "__main__":

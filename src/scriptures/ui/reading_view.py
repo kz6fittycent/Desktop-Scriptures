@@ -412,12 +412,17 @@ def _original_language(conn: sqlite3.Connection, chapter_id: int) -> str | None:
     return "greek" if testament.name == "New Testament" else "hebrew"
 
 
+# Pearl of Great Price books whose names are linked (see
+# scripts/build_bom_names.py's VOLUMES).
+PGP_NAME_BOOKS = ("Moses", "Abraham", "Joseph Smith--Matthew")
+
+
 def _link_spans(
     conn: sqlite3.Connection, chapter_id: int, verses: list[Verse]
 ) -> dict[int, list[tuple[int, int, str, str]]]:
     """Each verse's links, as (start, end, target, tooltip): Book of
-    Mormon names and dates in Book of Mormon chapters, and names in the
-    Bible and the JST (each to the Hebrew or Greek entry the KJV's tags
+    Mormon names and dates in Book of Mormon chapters, names in Moses,
+    Abraham, and Joseph Smith--Matthew, and names in the Bible and the JST (each to the Hebrew or Greek entry the KJV's tags
     put behind it - data_access.get_bible_name_links)."""
     location = get_chapter_location(conn, chapter_id)
     if location is None:
@@ -435,9 +440,12 @@ def _link_spans(
             ]
             for verse in verses
         }
-    if location[0].slug != "book-of-mormon":
+    volume = location[0].slug
+    if volume == "pearl-of-great-price" and location[2].name not in PGP_NAME_BOOKS:
+        return {}  # Joseph Smith--History's modern names, the Articles of Faith
+    if volume not in ("book-of-mormon", "pearl-of-great-price"):
         return {}
-    links = get_bom_name_links(conn)
+    links = get_bom_name_links(conn, volume)
     # Longest first, so "Anti-Nephi-Lehi" wins over "Nephi"; a hyphen counts
     # as part of a word, so "Lehi-Nephi" isn't split.
     alternatives = "|".join(re.escape(s) for s in sorted(links, key=len, reverse=True))
@@ -449,7 +457,7 @@ def _link_spans(
             name, meaning = links[match.group()]
             tooltip = f"{name}: {meaning}" if meaning else name
             found.append((match.start(), match.end(), f"name:{name}", f"{tooltip}\nClick to open it in Word Study"))
-        for start, end, month, day in hebrew_calendar.find_dates(verse.text):
+        for start, end, month, day in hebrew_calendar.find_dates(verse.text) if volume == "book-of-mormon" else ():
             found.append((start, end, f"month:{month}:{day or 0}", hebrew_calendar.tooltip(month, day)))
         spans[verse.id] = sorted(found)
     return spans
@@ -659,7 +667,9 @@ class ReadingView(QWidget):
             self._cross_references_tab_label(self._cross_references_panel),
         )
 
-        self._word_study_panel = WordStudyPanel(conn, _original_language(conn, chapter_id))
+        self._word_study_panel = WordStudyPanel(
+            conn, _original_language(conn, chapter_id), volume=self._volume_slug
+        )
         self._side_tabs.addTab(self._word_study_panel, "Word Study")
         self._side_tabs.setTabToolTip(
             self._side_tabs.indexOf(self._cross_references_panel),

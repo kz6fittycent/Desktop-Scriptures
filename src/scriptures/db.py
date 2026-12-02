@@ -149,9 +149,16 @@ def _migrate_add_chapter_metadata_columns(conn: sqlite3.Connection) -> None:
 
 def _migrate_add_bom_name_people(conn: sqlite3.Connection) -> None:
     """bom_names.people ("jaredite"), notes, related, and kind came after
-    the table did - add any missing, like the chapter metadata columns above."""
+    the table did - add any missing, like the chapter metadata columns
+    above. `volume` changed its unique key (name -> name and volume), which
+    ALTER TABLE can't do, so a table without it is dropped and recreated by
+    the schema: it only ever mirrors the bundled copy, refilled by
+    _sync_bundled_bom_names."""
     columns = {row["name"] for row in conn.execute("PRAGMA table_info(bom_names)")}
     if not columns:
+        return
+    if "volume" not in columns:
+        conn.execute("DROP TABLE bom_names")
         return
     for column, default in (("people", "''"), ("notes", "'[]'"), ("related", "'[]'"), ("kind", "'name'")):
         if column not in columns:
@@ -739,8 +746,9 @@ def _sync_bundled_bom_names(conn: sqlite3.Connection) -> None:
         return
     conn.execute("DELETE FROM bom_names")
     conn.execute(
-        "INSERT INTO bom_names (name, tier, meaning, reference, strongs, proposals, sources, forms, people, notes, related, kind) "
-        "SELECT name, tier, meaning, reference, strongs, proposals, sources, forms, people, notes, related, kind "
+        "INSERT INTO bom_names (name, tier, meaning, reference, strongs, proposals, sources, forms, people, notes, related, kind, "
+        "volume) SELECT name, tier, meaning, reference, strongs, proposals, sources, forms, people, notes, related, kind, "
+        "volume "
         "FROM bundled.bom_names"
     )
 

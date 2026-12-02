@@ -186,11 +186,13 @@ CREATE TABLE IF NOT EXISTS word_tags (
 -- (from Ether - an older, unknown language); `notes` is a JSON list of
 -- study notes (wordplay, titles); `related` a JSON list of [element, gloss,
 -- [names]] - names sharing consonants or an element; `kind` is "name", or
--- "word" for a Book of Mormon word that isn't a name (ziff, senine).
--- Synced like the lexicon.
+-- "word" for a Book of Mormon word that isn't a name (ziff, senine);
+-- `volume` is the book of scripture the name is from ("book-of-mormon",
+-- "pearl-of-great-price") - one spelling can be a name in both. Synced
+-- like the lexicon.
 CREATE TABLE IF NOT EXISTS bom_names (
     id         INTEGER PRIMARY KEY,
-    name       TEXT NOT NULL UNIQUE,
+    name       TEXT NOT NULL,
     tier       TEXT NOT NULL DEFAULT '',
     meaning    TEXT NOT NULL DEFAULT '',
     reference  TEXT NOT NULL DEFAULT '',
@@ -201,7 +203,9 @@ CREATE TABLE IF NOT EXISTS bom_names (
     people     TEXT NOT NULL DEFAULT '',
     notes      TEXT NOT NULL DEFAULT '[]',
     related    TEXT NOT NULL DEFAULT '[]',
-    kind       TEXT NOT NULL DEFAULT 'name'
+    kind       TEXT NOT NULL DEFAULT 'name',
+    volume     TEXT NOT NULL DEFAULT 'book-of-mormon',
+    UNIQUE (name, volume)
 );
 
 -- Cross-references: passages that quote, closely paraphrase, or are a JST/

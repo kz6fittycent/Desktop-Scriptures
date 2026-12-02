@@ -12,7 +12,7 @@ Works, can be switched on under **Menu → Additional Books**.
 
 - **Study:** notes, tags, verse highlighting, keyword search, a Topical Guide, and a searchable Journal with one entry per day, right on the menu bar.
 - **Cross-references:** 610 hand-checked parallel passages, each tagged with the doctrine it teaches, plus any you add yourself.
-- **Word Study:** the Hebrew, Aramaic, and Greek word behind any word of the Bible (right-click it), and what Book of Mormon names and words may mean (ziff, cureloms, and the Nephite money of Alma 11 with its values), each labeled by how sure that meaning is. In Book of Mormon chapters, names, words, and dates are links; dates open a card placing them in Israel's calendar.
+- **Word Study:** the Hebrew, Aramaic, and Greek word behind any word of the Bible (right-click it), and what the names of the Book of Mormon and the Pearl of Great Price may mean, along with their own words (ziff, the Nephite money of Alma 11, Abraham's Kolob and Kokaubeam), each labeled by how sure that meaning is. Names are links throughout the Bible, the Book of Mormon, and the Pearl of Great Price: hover for the meaning, click for the full card. In the Book of Mormon, dates are links too, opening a card that places them in Israel's calendar.
 - **Citations:** the General Conference talks and Liahona articles that cite each verse, kept current by a weekly update.
 - **Listen:** any chapter read aloud, verse by verse, in a choice of four voices you download once.
 - **Sync:** your study across your own devices, through a folder your cloud client already syncs.
@@ -91,7 +91,7 @@ maintain those. See [`packaging/README.md`](packaging/README.md).
 
 ### v3.0
 
-The goal: ask about a word, a name, or a place and get a clear, sourced answer, even with a small AI model on your own computer. Done so far: Hebrew and Greek word meanings, the exact word behind each word of the Bible (and the JST) through a word-by-word Strong's-tagged text, Book of Mormon names and words (ziff, the Alma 11 measures) and their links in the text, and Book of Mormon dates in Israel's calendar.
+The goal: ask about a word, a name, or a place and get a clear, sourced answer, even with a small AI model on your own computer. Done so far: Hebrew and Greek word meanings, the exact word behind each word of the Bible (and the JST) through a word-by-word Strong's-tagged text, names in the Bible, the Book of Mormon, and the Pearl of Great Price linked in the text with their meanings, Book of Mormon words (ziff, the Alma 11 measures), and Book of Mormon dates in Israel's calendar.
 
 - [ ] Short answers drawn only from the sources found, with every statement cited
 - [ ] Geography for all the Standard Works: Bible places and maps, and the Book of Mormon geography models shown side by side as their proponents' theories (the Church takes no official position)

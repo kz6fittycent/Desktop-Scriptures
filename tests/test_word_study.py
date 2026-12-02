@@ -13,6 +13,7 @@ from __future__ import annotations
 
 import os
 import shutil
+import sqlite3
 import sys
 import tempfile
 from pathlib import Path
@@ -129,7 +130,9 @@ def test_book_of_mormon_name_card() -> None:
         assert "Jaredite name" in text and "Ether 1:33-35" in text and "Mormon 9:32-34" not in text
         # Every name has been researched, and links its Onomasticon page.
         assert not conn.execute("SELECT 1 FROM bom_names WHERE tier = ''").fetchone()
-        assert not conn.execute("SELECT 1 FROM bom_names WHERE sources NOT LIKE '%onoma.lib.byu.edu%'").fetchone()
+        assert not conn.execute(
+            "SELECT 1 FROM bom_names WHERE volume = 'book-of-mormon' AND sources NOT LIKE '%onoma.lib.byu.edu%'"
+        ).fetchone()
         # Study notes (Sidom's burning, Alma 15:3) and related names, which open
         # each other's cards.
         panel.look_up("Sidom")
@@ -362,6 +365,74 @@ def test_bible_names_are_links() -> None:
         shutil.rmtree(tmp, ignore_errors=True)
 
 
+def test_pearl_of_great_price_names() -> None:
+    """Names in Moses and Abraham are links with cards, like the Book of
+    Mormon's; a spelling that's a name in both (Jershon) opens the card of
+    the book being read; Joseph Smith--History isn't linked."""
+    from scriptures.db import connect as connect_db
+    from scriptures.ui.reading_view import _link_spans
+
+    tmp = Path(tempfile.mkdtemp(prefix="scriptures-word-study-"))
+    try:
+        conn = _conn(tmp)
+
+        def chapter(book: str, number: int) -> int:
+            return conn.execute(
+                "SELECT c.id FROM chapters c JOIN books b ON b.id = c.book_id JOIN volumes v ON v.id = b.volume_id "
+                "WHERE v.slug = 'pearl-of-great-price' AND b.name = ? AND c.chapter_number = ?", (book, number)
+            ).fetchone()[0]
+
+        # Every name found has been researched.
+        assert not conn.execute(
+            "SELECT 1 FROM bom_names WHERE volume = 'pearl-of-great-price' AND tier = ''"
+        ).fetchone()
+        kokob = da.get_bom_name(conn, "Kokob", "pearl-of-great-price")
+        assert kokob.tier == "defined" and kokob.meaning == "star" and kokob.volume == "pearl-of-great-price"
+        assert da.get_bom_name(conn, "gnolaum", "pearl-of-great-price").kind == "word"
+        assert da.get_bom_name(conn, "Mahujael", "pearl-of-great-price").strongs == ["H4232"]
+        # One spelling, two books: each book's own card first.
+        assert da.get_bom_name(conn, "Jershon", "pearl-of-great-price").reference == "Abraham 2:16"
+        assert da.get_bom_name(conn, "Jershon", "book-of-mormon").reference == "Alma 27:22"
+        assert da.get_bom_name(conn, "Jershon").reference == "Alma 27:22"
+        # Shum, the land in Moses 7 - not the Nephite gold measure.
+        shum = da.get_bom_name(conn, "Shum", "pearl-of-great-price")
+        assert shum.kind == "name" and shum.reference == "Moses 7:5"
+        assert da.get_bom_name(conn, "shum", "book-of-mormon").kind == "word"
+
+        abraham3 = chapter("Abraham", 3)
+        verses = da.get_verses(conn, abraham3)
+        spans = _link_spans(conn, abraham3, verses)
+        verse13 = next(v for v in verses if v.verse_number == 13)
+        assert [s[2] for s in spans[verse13.id]] == ["name:Shinehah", "name:Kokob", "name:Olea", "name:Kokaubeam"]
+        assert spans[verse13.id][1][3].startswith("Kokob: star")
+        history = chapter("Joseph Smith--History", 1)
+        assert not any(_link_spans(conn, history, da.get_verses(conn, history)).values())
+
+        panel = WordStudyPanel(conn, volume="pearl-of-great-price")
+        panel.look_up("Mahijah")
+        text = " ".join(label.text() for label in panel._name_card.findChildren(QLabel))
+        assert "Pearl of Great Price name" in text and "Book of Giants" in text
+        assert "scholars' suggestions" in text and "Mormon 9:32-34" not in text
+        assert "onoma.lib.byu.edu/index.php/MAHIJAH" in text
+        panel.look_up("Jershon")
+        text = " ".join(label.text() for label in panel._name_card.findChildren(QLabel))
+        assert "Abraham 2:16" in text
+
+        # An older database's names table (no volume column, name unique)
+        # is recreated, to be refilled from the bundled copy.
+        old = sqlite3.connect(tmp / "old.db")
+        old.execute("CREATE TABLE bom_names (id INTEGER PRIMARY KEY, name TEXT NOT NULL UNIQUE, tier TEXT)")
+        old.commit()
+        old.close()
+        upgraded = connect_db(tmp / "old.db")
+        columns = {row[1] for row in upgraded.execute("PRAGMA table_info(bom_names)")}
+        assert {"volume", "kind", "people"} <= columns
+        upgraded.close()
+        print("test_pearl_of_great_price_names: PASSED")
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
+
+
 def test_hebrew_calendar() -> None:
     from scriptures import hebrew_calendar as hc
 
@@ -410,5 +481,6 @@ if __name__ == "__main__":
     test_exact_word_in_a_verse()
     test_names_in_book_of_mormon_text_are_links()
     test_bible_names_are_links()
+    test_pearl_of_great_price_names()
     test_hebrew_calendar()
     print("All Word Study tests passed.")

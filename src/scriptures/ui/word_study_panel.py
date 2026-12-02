@@ -82,6 +82,11 @@ LANGUAGE_NOTE = (
     "the vowel marks came only with the Masoretes, about AD 600-1000 - so a name's "
     "consonants are a surer guide than its vowels."
 )
+PGP_NOTE = (
+    "Meanings proposed for names in the Pearl of Great Price are scholars' suggestions, "
+    "not certainties. Abraham explains some names itself (Abraham 1:14, 23; 3:13), and "
+    "several of its names look Egyptian or Semitic."
+)
 JAREDITE_NOTE = (
     "This is a Jaredite {kind}. The Jaredites' language is older than the Nephites' and "
     "unknown today (Ether 1:33-35), so any meaning proposed for it is speculative."
@@ -109,7 +114,8 @@ class _BomNameCard(QFrame):
         label = TIER_LABELS.get(name.tier, "Not yet researched")
         where = f" · first mentioned in {name.reference}" if name.reference else ""
         noun = "word" if name.kind == "word" else "name"
-        kind = f"Jaredite {noun}" if name.people == "jaredite" else f"Book of Mormon {noun}"
+        book = "Pearl of Great Price" if name.volume == "pearl-of-great-price" else "Book of Mormon"
+        kind = f"Jaredite {noun}" if name.people == "jaredite" else f"{book} {noun}"
         header = QLabel(f"{kind} · {label}{where}")
         header.setObjectName("resultPrimary")
         header.setAlignment(Qt.AlignmentFlag.AlignCenter)
@@ -165,7 +171,11 @@ class _BomNameCard(QFrame):
         # A defined word (the Alma 11 measures) has its value from the text
         # but its origin only proposed - so the note goes with those too.
         if name.tier in ("hebrew_root", "proposed", "unknown") or (name.tier == "defined" and name.proposals):
-            note = QLabel(JAREDITE_NOTE.format(kind=noun) if name.people == "jaredite" else LANGUAGE_NOTE)
+            if name.people == "jaredite":
+                text = JAREDITE_NOTE.format(kind=noun)
+            else:
+                text = PGP_NOTE if name.volume == "pearl-of-great-price" else LANGUAGE_NOTE
+            note = QLabel(text)
             note.setObjectName("resultSecondary")
             note.setWordWrap(True)
             layout.addWidget(note)
@@ -266,12 +276,17 @@ class WordStudyPanel(QWidget):
         conn: sqlite3.Connection,
         preferred_language: str | None = None,
         parent: QWidget | None = None,
+        *,
+        volume: str | None = None,
     ):
         """`preferred_language` ("hebrew" or "greek") lists that language's
-        matches first - the chapter being read decides it."""
+        matches first, and `volume`'s names come first where a spelling is
+        a name in more than one book of scripture (Jershon) - the chapter
+        being read decides both."""
         super().__init__(parent)
         self._conn = conn
         self._preferred = preferred_language
+        self._volume = volume
         self._buttons: list[_MatchButton] = []
         # The Strong's number(s) behind a right-clicked word in its verse.
         self._exact: list[str] = []
@@ -360,7 +375,7 @@ class WordStudyPanel(QWidget):
             self._name_card = None
 
     def _look_up_word(self, word: str) -> None:
-        name = get_bom_name(self._conn, word)
+        name = get_bom_name(self._conn, word, self._volume)
         if name is not None:
             self._name_card = _BomNameCard(name, self._follow_card_link)
             self._name_slot.addWidget(self._name_card)
