@@ -10,6 +10,10 @@
 //   type and where it happened). If an open user-report issue already has
 //   that fingerprint, the report becomes a comment on it ("another user hit
 //   this") instead of a new issue - one issue per bug, with a running count.
+//   A report the user wrote something in always gets its own issue, titled
+//   with their words: the app attaches the latest error in the log whether
+//   or not it's what they're reporting (#65 was a feature request filed
+//   under an unrelated crash's name).
 // - Per-address rate limit (REPORT_LIMITER, see wrangler.toml) and size
 //   caps. (The description is optional - the app tells users they don't
 //   have to write anything; the log carries the details.) That limiter is approximate (Cloudflare
@@ -59,7 +63,7 @@ export default {
     if (problem) return json(400, { error: problem });
 
     try {
-      const existing = report.fingerprint ? await findOpenIssue(env, report.fingerprint) : null;
+      const existing = report.fingerprint && !described(report) ? await findOpenIssue(env, report.fingerprint) : null;
       if (existing) {
         // Past the cap the report is still acknowledged - the bug is
         // already known - just not written as yet another comment.
@@ -101,10 +105,15 @@ function validate(r) {
   return null;
 }
 
+function described(r) {
+  return (r.description || "").trim() !== "";
+}
+
+// The user's own words first; the error only names a report that has none.
 function buildTitle(r) {
-  if (r.error) return `[Report] ${r.error}`.slice(0, 120);
   const firstLine = (r.description || "").trim().split("\n")[0];
-  return `[Report] ${firstLine || `No description (${r.version}, ${r.platform})`}`.slice(0, 120);
+  const name = firstLine || r.error || `No description (${r.version}, ${r.platform})`;
+  return `[Report] ${name}`.slice(0, 120);
 }
 
 function buildBody(r, isRepeat) {
@@ -118,7 +127,9 @@ function buildBody(r, isRepeat) {
     `- **Version:** ${inline(r.version)}`,
     `- **Platform:** ${inline(r.platform)}`,
   ];
-  if (r.error) head.push(`- **Error:** ${inline(r.error)}`);
+  // With a description the error may be unrelated - it's just the latest
+  // one in the log - so it's labeled that way.
+  if (r.error) head.push(`- **${described(r) ? "Recent error in the log" : "Error"}:** ${inline(r.error)}`);
   if (r.fingerprint) head.push(`- **Fingerprint:** \`fp-${r.fingerprint}\``);
   if (r.contact) head.push(`- **Contact:** ${inline(r.contact)}`);
 
