@@ -6,6 +6,14 @@ module docstrings; this file points at them rather than repeating them.
 
 ## Where things stand
 
+- **2.4.0 pushed 2026-12-02** (snap candidate; promote with `/promote
+  <revision> stable` on its call-for-testing issue, which also publishes
+  the Windows/macOS release). In it: names are links in the Bible, the JST,
+  and the Pearl of Great Price (Moses, Abraham, JS-Matthew), like the
+  Book of Mormon's; Book of Mormon words (ziff, cureloms, the Alma 11
+  measures); the shared study-index load (#65's crash). #65 can close
+  once it's promoted. The bug-report relay change (a report's own words
+  title it) is deployed; wrangler is logged in inside `dev`.
 - **Released: 2.3.4** (2026-10-28; snap on candidate, then promoted with
   `/promote <revision> stable done` on the call-for-testing issue). In it:
   a verse can get just a tag (the entry no longer closes when moving from
