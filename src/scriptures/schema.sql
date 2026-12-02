@@ -185,7 +185,9 @@ CREATE TABLE IF NOT EXISTS word_tags (
 -- name ("Nephites" -> Nephi); `people` is "jaredite" for a Jaredite name
 -- (from Ether - an older, unknown language); `notes` is a JSON list of
 -- study notes (wordplay, titles); `related` a JSON list of [element, gloss,
--- [names]] - names sharing consonants or an element. Synced like the lexicon.
+-- [names]] - names sharing consonants or an element; `kind` is "name", or
+-- "word" for a Book of Mormon word that isn't a name (ziff, senine).
+-- Synced like the lexicon.
 CREATE TABLE IF NOT EXISTS bom_names (
     id         INTEGER PRIMARY KEY,
     name       TEXT NOT NULL UNIQUE,
@@ -198,7 +200,8 @@ CREATE TABLE IF NOT EXISTS bom_names (
     forms      TEXT NOT NULL DEFAULT '',
     people     TEXT NOT NULL DEFAULT '',
     notes      TEXT NOT NULL DEFAULT '[]',
-    related    TEXT NOT NULL DEFAULT '[]'
+    related    TEXT NOT NULL DEFAULT '[]',
+    kind       TEXT NOT NULL DEFAULT 'name'
 );
 
 -- Cross-references: passages that quote, closely paraphrase, or are a JST/

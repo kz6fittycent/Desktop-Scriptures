@@ -16,7 +16,7 @@ verse comes first ("In John 3:16, "loved" translates:") - from the
 word-by-word Strong's tags (scripts/import_strongs_tags.py,
 data_access.get_word_strongs) - and the general matches after it.
 
-A Book of Mormon name (data_access.get_bom_name, built by
+A Book of Mormon name or word (data_access.get_bom_name, built by
 scripts/build_bom_names.py) gets a card above any matches: its meaning,
 labeled by confidence, with the scholars' proposals and sources. A date
 ("the first month", clicked in the text or typed here) gets a Hebrew
@@ -77,13 +77,13 @@ TIER_LABELS = {
 # doesn't share - see scripts/build_bom_names.py.
 LANGUAGE_NOTE = (
     'Moroni wrote that the Nephites altered their language "according to our manner of '
-    'speech" (Mormon 9:32-34), so meanings proposed for Book of Mormon names are '
+    'speech" (Mormon 9:32-34), so meanings proposed for Book of Mormon names and words are '
     "suggestions, not certainties. Hebrew in Lehi's day was also written without vowels - "
     "the vowel marks came only with the Masoretes, about AD 600-1000 - so a name's "
     "consonants are a surer guide than its vowels."
 )
 JAREDITE_NOTE = (
-    "This is a Jaredite name. The Jaredites' language is older than the Nephites' and "
+    "This is a Jaredite {kind}. The Jaredites' language is older than the Nephites' and "
     "unknown today (Ether 1:33-35), so any meaning proposed for it is speculative."
 )
 
@@ -108,7 +108,8 @@ class _BomNameCard(QFrame):
 
         label = TIER_LABELS.get(name.tier, "Not yet researched")
         where = f" · first mentioned in {name.reference}" if name.reference else ""
-        kind = "Jaredite name" if name.people == "jaredite" else "Book of Mormon name"
+        noun = "word" if name.kind == "word" else "name"
+        kind = f"Jaredite {noun}" if name.people == "jaredite" else f"Book of Mormon {noun}"
         header = QLabel(f"{kind} · {label}{where}")
         header.setObjectName("resultPrimary")
         header.setAlignment(Qt.AlignmentFlag.AlignCenter)
@@ -161,8 +162,10 @@ class _BomNameCard(QFrame):
             related.linkActivated.connect(on_link)
             layout.addWidget(related)
 
-        if name.tier in ("hebrew_root", "proposed", "unknown"):
-            note = QLabel(JAREDITE_NOTE if name.people == "jaredite" else LANGUAGE_NOTE)
+        # A defined word (the Alma 11 measures) has its value from the text
+        # but its origin only proposed - so the note goes with those too.
+        if name.tier in ("hebrew_root", "proposed", "unknown") or (name.tier == "defined" and name.proposals):
+            note = QLabel(JAREDITE_NOTE.format(kind=noun) if name.people == "jaredite" else LANGUAGE_NOTE)
             note.setObjectName("resultSecondary")
             note.setWordWrap(True)
             layout.addWidget(note)

@@ -212,6 +212,56 @@ def test_exact_word_in_a_verse() -> None:
         shutil.rmtree(tmp, ignore_errors=True)
 
 
+def test_book_of_mormon_words() -> None:
+    """Words that aren't names - ziff, cureloms, the Alma 11 measures -
+    get a "word" card, are links in the text, and "Leah" in the Bible
+    stays Jacob's wife (the user's report, #65)."""
+    from scriptures.ui.reading_view import _bom_link_spans
+
+    tmp = Path(tempfile.mkdtemp(prefix="scriptures-word-study-"))
+    try:
+        conn = _conn(tmp)
+        ziff = da.get_bom_name(conn, "ziff")
+        assert ziff.kind == "word" and ziff.tier == "proposed" and "metal" in ziff.meaning
+        assert da.get_bom_name(conn, "Ziff").name == "ziff"  # typed with a capital
+        assert da.get_bom_name(conn, "senums").name == "senum"
+        assert da.get_bom_name(conn, "limnah").tier == "defined"
+        assert da.get_bom_name(conn, "cureloms").people == "jaredite"
+        # Names stay names, lowercase money uses included.
+        assert da.get_bom_name(conn, "amnor").name == "Amnor"
+        assert da.get_bom_name(conn, "shiblons").name == "Shiblon"
+        # The measure is "leah"; "Leah" is the Bible's.
+        assert da.get_bom_name(conn, "leah").name == "leah"
+        assert da.get_bom_name(conn, "Leah") is None
+
+        panel = WordStudyPanel(conn)
+        panel.look_up("ziff")
+        text = " ".join(label.text() for label in panel._name_card.findChildren(QLabel))
+        assert "Book of Mormon word" in text and "name" not in text.split("·")[0]
+        assert "Mormon 9:32-34" in text and "onoma.lib.byu.edu/index.php/ZIFF" in text
+        panel.look_up("cumoms")
+        text = " ".join(label.text() for label in panel._name_card.findChildren(QLabel))
+        assert "Jaredite word" in text and "This is a Jaredite word" in text
+        # A measure: its value is defined, its origin proposed - so the note shows.
+        panel.look_up("senine")
+        text = " ".join(label.text() for label in panel._name_card.findChildren(QLabel))
+        assert "Defined in the Book of Mormon" in text and "Mormon 9:32-34" in text
+        panel.look_up("Leah")
+        assert panel._name_card is None and panel._buttons[0].strongs == "H3812"
+
+        chapter = conn.execute(
+            "SELECT c.id FROM chapters c JOIN books b ON b.id = c.book_id "
+            "WHERE b.name = 'Alma' AND c.chapter_number = 11"
+        ).fetchone()[0]
+        verses = da.get_verses(conn, chapter)
+        spans = _bom_link_spans(conn, chapter, verses)
+        verse6 = next(v for v in verses if v.verse_number == 6)
+        assert [s[2] for s in spans[verse6.id]] == ["name:senum", "name:Amnor", "name:ezrom", "name:onti"]
+        print("test_book_of_mormon_words: PASSED")
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
+
+
 def test_names_in_book_of_mormon_text_are_links() -> None:
     from PySide6.QtTest import QTest
 
@@ -297,6 +347,7 @@ if __name__ == "__main__":
     test_look_up_shows_matches_and_the_best_entry()
     test_derivation_links_and_back()
     test_book_of_mormon_name_card()
+    test_book_of_mormon_words()
     test_right_click_lookup_opens_the_tab()
     test_exact_word_in_a_verse()
     test_names_in_book_of_mormon_text_are_links()

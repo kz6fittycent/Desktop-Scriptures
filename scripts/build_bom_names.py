@@ -16,6 +16,14 @@ TIERS (shown to readers as labels - see ui/word_study_panel.py):
 - proposed    A scholarly suggestion with lower confidence (curated).
 - unknown     Checked; no credible proposal (curated).
 
+WORDS: a few curated entries aren't names but Book of Mormon words with
+no English equivalent - ziff, cureloms, neas, and the Nephite weights
+and measures of Alma 11 (senine, limnah, onti...). They carry "kind":
+"word", are keyed in lowercase as the text spells them (so "leah", the
+silver measure, isn't mistaken for Leah in Genesis), and their card says
+"word" rather than "name". The measures are "defined": Alma 11 gives
+each one's value, though not its origin.
+
 A name with none of these has no entry yet - "not yet researched" - which
 is not the same claim as "unknown".
 
@@ -56,7 +64,9 @@ DEFAULT_DB_PATH = PROJECT_ROOT / "data" / "scriptures.db"
 ONOMASTICON = "https://onoma.lib.byu.edu/index.php/"
 # Names whose Onomasticon page has another title. Every other name's page
 # is its name in capitals (all checked to exist, October 2026).
-ONOMASTICON_PAGES = {"Amalekite": "AMALEKITES"}
+ONOMASTICON_PAGES = {
+    "Amalekite": "AMALEKITES", "senum": "SENUM(S)", "ezrom": "EZROM/EZRUM", "onti": "ONTI(ES)",
+}
 
 # Capitalized words that aren't names of people or places.
 NOT_NAMES = {
@@ -175,6 +185,13 @@ def build(conn: sqlite3.Connection) -> Counter:
         if not hits:
             raise SystemExit(f"Curated name {name!r} wasn't found in the Book of Mormon text")
         names[name] = {"forms": {name.lower()}, "first": hits[0], "count": len(hits)}
+    for name, curated in CURATED.items():
+        # Other spellings: plurals ("senums"), and lowercase money uses of
+        # a name ("an amnor of silver"). Each must be in the text as given.
+        for form in curated.get("forms", []):
+            if not any(re.search(rf"\b{re.escape(form)}\b", text) for _ref, text in bom):
+                raise SystemExit(f"{name}: form {form!r} isn't in the Book of Mormon text")
+            names[name]["forms"].add(form)
     related: dict[str, list] = {}
     for family in FAMILIES:
         for member in family["names"]:
@@ -206,18 +223,19 @@ def build(conn: sqlite3.Connection) -> Counter:
                 json.dumps(curated.get("sources", []) + [onomasticon], ensure_ascii=False),
                 ",".join(sorted(info["forms"] - {name})), curated.get("people", ""),
                 json.dumps(curated.get("notes", []), ensure_ascii=False), family_json,
+                curated.get("kind", "name"),
             ))
         elif strongs or in_bible(conn, name):
             rows.append((name, "biblical", "", info["first"], ",".join(strongs), "[]", json.dumps([onomasticon]),
-                         ",".join(sorted(info["forms"] - {name})), "", "[]", family_json))
+                         ",".join(sorted(info["forms"] - {name})), "", "[]", family_json, "name"))
         else:
             # Not yet researched: kept so its forms resolve, with no tier.
             rows.append((name, "", "", info["first"], "", "[]", json.dumps([onomasticon]),
-                         ",".join(sorted(info["forms"] - {name})), "", "[]", family_json))
+                         ",".join(sorted(info["forms"] - {name})), "", "[]", family_json, "name"))
     conn.execute("DELETE FROM bom_names")
     conn.executemany(
         "INSERT INTO bom_names (name, tier, meaning, reference, strongs, proposals, sources, forms, people, notes, "
-        "related) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+        "related, kind) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
         rows,
     )
     conn.commit()

@@ -1,5 +1,5 @@
 {
-  "_note": "Curated Book of Mormon names - see scripts/build_bom_names.py's docstring for the tiers and rules. Meanings and proposals are this project's own summaries; the build links each name's Onomasticon page. Add \"people\": \"jaredite\" for a Jaredite name. \"notes\" are study notes (wordplay, titles, nicknames). \"families\" group names sharing consonants or an element; each member's card links the others.",
+  "_note": "Curated Book of Mormon names - see scripts/build_bom_names.py's docstring for the tiers and rules. Meanings and proposals are this project's own summaries; the build links each name's Onomasticon page. Add \"people\": \"jaredite\" for a Jaredite name. \"kind\": \"word\" marks a word that isn't a name (ziff, senine), keyed in lowercase as the text spells it; \"forms\" adds other spellings (\"senums\"). \"notes\" are study notes (wordplay, titles, nicknames). \"families\" group names sharing consonants or an element; each member's card links the others.",
   "names": {
     "Aaron": {
       "tier": "biblical",
@@ -432,6 +432,9 @@
           "origin": "Egyptian imn",
           "proponent": "Hugh Nibley"
         }
+      ],
+      "forms": [
+        "amnor"
       ]
     },
     "Amoron": {
@@ -2815,6 +2818,10 @@
           "meaning": "lion (jaguar) cub - paired with his brother Corianton, \"lion cub\" - less likely",
           "origin": "Arabic šibl, cub"
         }
+      ],
+      "forms": [
+        "shiblon",
+        "shiblons"
       ]
     },
     "Shilom": {
@@ -3244,6 +3251,312 @@
           "meaning": "the one who is exalted; or (the deity) has flooded forth",
           "origin": "Hebrew",
           "proponent": "Matthew L. Bowen"
+        }
+      ]
+    },
+    "ziff": {
+      "kind": "word",
+      "tier": "proposed",
+      "meaning": "a metal, from context (taxed and used in building alongside gold, silver, copper, brass, and iron) - which metal is uncertain",
+      "reference": "Mosiah 11:3",
+      "proposals": [
+        {
+          "meaning": "brightness, glow - a bright or shining metal",
+          "origin": "Hebrew/Aramaic ziw, glow (compare the month name Ziv, H2099)",
+          "proponent": "George Reynolds"
+        },
+        {
+          "meaning": "tumbaga, the gold-copper alloy of ancient America",
+          "origin": "compared with an Arabic word meaning to redden",
+          "proponent": "Robert F. Smith"
+        },
+        {
+          "meaning": "pitch or bitumen, if ziff isn't a metal at all - less likely",
+          "origin": "Hebrew zepet, pitch (H2203)",
+          "proponent": "John A. Tvedtnes"
+        }
+      ],
+      "notes": [
+        "Probably not zinc."
+      ]
+    },
+    "neas": {
+      "kind": "word",
+      "tier": "proposed",
+      "meaning": "a food plant Zeniff's people planted, listed with corn, wheat, barley, and sheum - which plant is uncertain",
+      "reference": "Mosiah 9:9",
+      "proposals": [
+        {
+          "meaning": "chili pepper",
+          "origin": "Mixe nij, chili",
+          "proponent": "John L. Sorenson"
+        },
+        {
+          "meaning": "a native American food plant (chia, quinoa, manioc, and the like) whose local name the settlers took over",
+          "origin": "a borrowed local word",
+          "proponent": "Paul Y. Hoskisson"
+        },
+        {
+          "meaning": "a plant",
+          "origin": "Babylonian nušû, a plant name"
+        }
+      ]
+    },
+    "sheum": {
+      "kind": "word",
+      "tier": "proposed",
+      "meaning": "a grain or food plant Zeniff's people planted (Mosiah 9:9) - perhaps \"barley\" or \"grain\"",
+      "reference": "Mosiah 9:9",
+      "proposals": [
+        {
+          "meaning": "barley, grain",
+          "origin": "Sumerian ŠE.UM / Akkadian še'um, barley"
+        },
+        {
+          "meaning": "herbs, vegetables",
+          "origin": "Egyptian sm, herb",
+          "proponent": "John Gee"
+        },
+        {
+          "meaning": "maize - doubtful, since corn is named in the same verse",
+          "origin": "Maya ixim, maize",
+          "proponent": "Mark Wright"
+        },
+        {
+          "meaning": "garlic - a long shot",
+          "origin": "Hebrew šûm, garlic (H7762)"
+        }
+      ]
+    },
+    "cureloms": {
+      "kind": "word",
+      "people": "jaredite",
+      "tier": "unknown",
+      "meaning": "animals the Jaredites had, \"useful unto man\" like the elephants - not identified",
+      "reference": "Ether 9:19",
+      "proposals": [
+        {
+          "meaning": "llama or alpaca - native animals that fit \"useful unto man\"",
+          "origin": "identification, not etymology",
+          "proponent": "Paul Y. Hoskisson"
+        },
+        {
+          "meaning": "camel - unlikely",
+          "origin": "Hebrew gālal, to roll",
+          "proponent": "George Reynolds and Janne M. Sjodahl"
+        }
+      ]
+    },
+    "cumoms": {
+      "kind": "word",
+      "people": "jaredite",
+      "tier": "unknown",
+      "meaning": "animals the Jaredites had, \"useful unto man\" like the elephants - not identified",
+      "reference": "Ether 9:19",
+      "proposals": [
+        {
+          "meaning": "one of the native animals of ancient America (tapir, alpaca, armadillo, or an extinct gomphothere, among others)",
+          "origin": "identification, not etymology",
+          "proponent": "Paul Y. Hoskisson"
+        },
+        {
+          "meaning": "armadillo - offered as an example of a similar native word",
+          "origin": "Tzotzil Maya com, armadillo",
+          "proponent": "Bruce Warren"
+        },
+        {
+          "meaning": "bear - unlikely",
+          "origin": "Hebrew qûm, to rise up",
+          "proponent": "George Reynolds and Janne M. Sjodahl"
+        }
+      ]
+    },
+    "senine": {
+      "kind": "word",
+      "tier": "defined",
+      "meaning": "the basic Nephite gold measure: a judge's pay for a day, equal to a senum of silver or a measure of barley",
+      "reference": "Alma 11:3",
+      "notes": [
+        "The Nephites named their own weights and measures rather than following the Jews' (Alma 11:4). A senine of gold, or a senum of silver, was a judge's pay for a day and the price of a measure of barley (Alma 11:3, 7)."
+      ],
+      "proposals": [
+        {
+          "meaning": "a unit of silver weight - the likeliest candidate, though the match isn't exact",
+          "origin": "Egyptian sniw, a New Kingdom silver unit",
+          "proponent": "John Gee"
+        },
+        {
+          "meaning": "a kind of jar - unlikely",
+          "origin": "Egyptian snw, jar",
+          "proponent": "John A. Tvedtnes"
+        }
+      ]
+    },
+    "seon": {
+      "kind": "word",
+      "tier": "defined",
+      "meaning": "a gold measure worth two senines",
+      "reference": "Alma 11:5",
+      "notes": [
+        "The Nephites named their own weights and measures rather than following the Jews' (Alma 11:4). A senine of gold, or a senum of silver, was a judge's pay for a day and the price of a measure of barley (Alma 11:3, 7)."
+      ],
+      "proposals": [
+        {
+          "meaning": "a measure of grain - the Bible's seah, a third of an ephah",
+          "origin": "Hebrew səʾâ, seah (H5429); Aramaic sʾn at Elephantine",
+          "proponent": "George Reynolds and Janne M. Sjodahl"
+        }
+      ]
+    },
+    "shum": {
+      "kind": "word",
+      "tier": "defined",
+      "meaning": "a gold measure worth two seons (four senines)",
+      "reference": "Alma 11:5",
+      "notes": [
+        "The Nephites named their own weights and measures rather than following the Jews' (Alma 11:4). A senine of gold, or a senum of silver, was a judge's pay for a day and the price of a measure of barley (Alma 11:3, 7).",
+        "Shum is also a place, \"a great land\", in Moses 7:5, 7."
+      ],
+      "proposals": [
+        {
+          "meaning": "garlic - not implausible for a measure",
+          "origin": "Hebrew šûm, garlic (H7762)"
+        },
+        {
+          "meaning": "name - less likely",
+          "origin": "Hebrew šēm, name (H8034)",
+          "proponent": "John A. Tvedtnes"
+        }
+      ]
+    },
+    "limnah": {
+      "kind": "word",
+      "tier": "defined",
+      "meaning": "the largest gold measure, \"the value of them all\" (Alma 11:10) - read as a senine, a seon, and a shum together: seven senines",
+      "reference": "Alma 11:5",
+      "notes": [
+        "The Nephites named their own weights and measures rather than following the Jews' (Alma 11:4). A senine of gold, or a senum of silver, was a judge's pay for a day and the price of a measure of barley (Alma 11:3, 7)."
+      ],
+      "proposals": [
+        {
+          "meaning": "counted, numbered - the root of the mina, the Near East's standard weight",
+          "origin": "Hebrew mānâ, to count (H4487); māneh, mina (H4488)"
+        },
+        {
+          "meaning": "for (worth) a mina",
+          "origin": "Hebrew lə-, for + māneh, mina (H4488)",
+          "proponent": "George Reynolds and Janne M. Sjodahl"
+        }
+      ]
+    },
+    "senum": {
+      "kind": "word",
+      "forms": [
+        "senums"
+      ],
+      "tier": "defined",
+      "meaning": "the basic Nephite silver measure, equal to a senine of gold: a day's pay, or a measure of barley",
+      "reference": "Alma 11:3",
+      "notes": [
+        "The Nephites named their own weights and measures rather than following the Jews' (Alma 11:4). A senine of gold, or a senum of silver, was a judge's pay for a day and the price of a measure of barley (Alma 11:3, 7)."
+      ],
+      "proposals": [
+        {
+          "meaning": "to ascend",
+          "origin": "Arabic snm, to ascend",
+          "proponent": "Robert F. Smith"
+        }
+      ]
+    },
+    "ezrom": {
+      "kind": "word",
+      "tier": "defined",
+      "meaning": "a silver measure worth four senums",
+      "reference": "Alma 11:6",
+      "notes": [
+        "The Nephites named their own weights and measures rather than following the Jews' (Alma 11:4). A senine of gold, or a senum of silver, was a judge's pay for a day and the price of a measure of barley (Alma 11:3, 7)."
+      ],
+      "proposals": [
+        {
+          "meaning": "enclosed, surrounded",
+          "origin": "Hebrew ḥeṣrôn, enclosed",
+          "proponent": "Robert F. Smith"
+        },
+        {
+          "meaning": "help, or girding",
+          "origin": "Hebrew ʿzr, help"
+        },
+        {
+          "meaning": "related to the name Ezra",
+          "origin": "Hebrew ʿezrā",
+          "proponent": "John A. Tvedtnes"
+        }
+      ]
+    },
+    "onti": {
+      "kind": "word",
+      "forms": [
+        "onties"
+      ],
+      "tier": "defined",
+      "meaning": "the largest silver measure, \"as great as them all\" (Alma 11:13) - read as seven senums",
+      "reference": "Alma 11:6",
+      "notes": [
+        "The Nephites named their own weights and measures rather than following the Jews' (Alma 11:4). A senine of gold, or a senum of silver, was a judge's pay for a day and the price of a measure of barley (Alma 11:3, 7).",
+        "No origin for the word has been proposed."
+      ]
+    },
+    "shiblum": {
+      "kind": "word",
+      "tier": "defined",
+      "meaning": "a silver measure worth half a shiblon - a quarter of a senum",
+      "reference": "Alma 11:16",
+      "notes": [
+        "The Nephites named their own weights and measures rather than following the Jews' (Alma 11:4). A senine of gold, or a senum of silver, was a judge's pay for a day and the price of a measure of barley (Alma 11:3, 7)."
+      ],
+      "proposals": [
+        {
+          "meaning": "payment, recompense",
+          "origin": "Hebrew šillûm, recompense (H7966)"
+        }
+      ]
+    },
+    "leah": {
+      "kind": "word",
+      "tier": "defined",
+      "meaning": "the smallest silver measure: half a shiblum - an eighth of a senum",
+      "reference": "Alma 11:17",
+      "notes": [
+        "The Nephites named their own weights and measures rather than following the Jews' (Alma 11:4). A senine of gold, or a senum of silver, was a judge's pay for a day and the price of a measure of barley (Alma 11:3, 7).",
+        "Not the same word as the name of Jacob's wife Leah, which is spelled with a capital in the Bible."
+      ],
+      "proposals": [
+        {
+          "meaning": "weak, faint - fitting the smallest measure",
+          "origin": "Hebrew lāʾâ, be weary (H3811)"
+        }
+      ]
+    },
+    "antion": {
+      "kind": "word",
+      "tier": "defined",
+      "meaning": "a gold measure worth three shiblons - a senine and a half",
+      "reference": "Alma 11:19",
+      "notes": [
+        "The Nephites named their own weights and measures rather than following the Jews' (Alma 11:4). A senine of gold, or a senum of silver, was a judge's pay for a day and the price of a measure of barley (Alma 11:3, 7)."
+      ],
+      "proposals": [
+        {
+          "meaning": "perhaps a local word, not Hebrew or Egyptian",
+          "origin": "unknown"
+        },
+        {
+          "meaning": "bringing, buying",
+          "origin": "Egyptian int, bringing"
+        },
+        {
+          "meaning": "produce, tribute",
+          "origin": "Egyptian inw, tribute"
         }
       ]
     }

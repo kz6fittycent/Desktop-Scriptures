@@ -1112,7 +1112,8 @@ def get_lexicon_entry(conn: sqlite3.Connection, strongs: str) -> LexiconEntry | 
 
 @dataclass(frozen=True)
 class BomName:
-    """A Book of Mormon proper name and what's known of its meaning (see
+    """A Book of Mormon proper name - or, with kind "word", a Book of
+    Mormon word like ziff or senine - and what's known of its meaning (see
     bom_names in schema.sql and scripts/build_bom_names.py). `tier` is
     "" for a name not yet researched."""
 
@@ -1126,25 +1127,34 @@ class BomName:
     people: str = ""  # "jaredite", or "" for a Nephite/Lehite or biblical name
     notes: list[str] = field(default_factory=list)  # study notes: wordplay, titles
     related: list[list] = field(default_factory=list)  # [element, gloss, [names]]
+    kind: str = "name"  # or "word"
 
 
 def get_bom_name(conn: sqlite3.Connection, word: str) -> BomName | None:
-    """The Book of Mormon name a word is, matched case-insensitively
-    against names and their other forms ("Nephites" -> Nephi)."""
+    """The Book of Mormon name (or word) a word is, matched
+    case-insensitively against names and their other forms ("Nephites" ->
+    Nephi). A capitalized word that is a Bible name isn't taken for a Book
+    of Mormon word: "Leah" in Genesis is Jacob's wife, not the silver
+    measure "leah" of Alma 11:17."""
     word = word.strip()
     if not word:
         return None
     row = conn.execute(
-        "SELECT name, tier, meaning, reference, strongs, proposals, sources, people, notes, related FROM bom_names "
-        "WHERE LOWER(name) = LOWER(?) OR (',' || LOWER(forms) || ',') LIKE ?",
+        "SELECT name, tier, meaning, reference, strongs, proposals, sources, people, notes, related, kind "
+        "FROM bom_names WHERE LOWER(name) = LOWER(?) OR (',' || LOWER(forms) || ',') LIKE ? "
+        "ORDER BY kind = 'word'",  # a name before a word that shares its spelling
         (word, f"%,{word.lower()},%"),
     ).fetchone()
     if row is None:
         return None
+    if row[10] == "word" and word != word.lower() and conn.execute(
+        "SELECT 1 FROM lexicon_entries WHERE gloss = ?", (word,)
+    ).fetchone():
+        return None
     return BomName(
         row[0], row[1], row[2], row[3], [s for s in row[4].split(",") if s],
         json.loads(row[5] or "[]"), json.loads(row[6] or "[]"), row[7],
-        json.loads(row[8] or "[]"), json.loads(row[9] or "[]"),
+        json.loads(row[8] or "[]"), json.loads(row[9] or "[]"), row[10],
     )
 
 
