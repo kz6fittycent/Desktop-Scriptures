@@ -216,7 +216,7 @@ def test_book_of_mormon_words() -> None:
     """Words that aren't names - ziff, cureloms, the Alma 11 measures -
     get a "word" card, are links in the text, and "Leah" in the Bible
     stays Jacob's wife (the user's report, #65)."""
-    from scriptures.ui.reading_view import _bom_link_spans
+    from scriptures.ui.reading_view import _link_spans
 
     tmp = Path(tempfile.mkdtemp(prefix="scriptures-word-study-"))
     try:
@@ -254,7 +254,7 @@ def test_book_of_mormon_words() -> None:
             "WHERE b.name = 'Alma' AND c.chapter_number = 11"
         ).fetchone()[0]
         verses = da.get_verses(conn, chapter)
-        spans = _bom_link_spans(conn, chapter, verses)
+        spans = _link_spans(conn, chapter, verses)
         verse6 = next(v for v in verses if v.verse_number == 6)
         assert [s[2] for s in spans[verse6.id]] == ["name:senum", "name:Amnor", "name:ezrom", "name:onti"]
         print("test_book_of_mormon_words: PASSED")
@@ -265,7 +265,7 @@ def test_book_of_mormon_words() -> None:
 def test_names_in_book_of_mormon_text_are_links() -> None:
     from PySide6.QtTest import QTest
 
-    from scriptures.ui.reading_view import ReadingView, _bom_link_spans
+    from scriptures.ui.reading_view import ReadingView, _link_spans
 
     tmp = Path(tempfile.mkdtemp(prefix="scriptures-word-study-"))
     try:
@@ -279,13 +279,11 @@ def test_names_in_book_of_mormon_text_are_links() -> None:
 
         helaman = chapter("Helaman", 1)
         verses = da.get_verses(conn, helaman)
-        spans = _bom_link_spans(conn, helaman, verses)
+        spans = _link_spans(conn, helaman, verses)
         verse3 = next(v for v in verses if v.verse_number == 3)
         assert [s[2] for s in spans[verse3.id]] == ["name:Pahoran", "name:Paanchi", "name:Pacumeni"]
-        # Group forms resolve to their name; the Bible gets no links.
+        # Group forms resolve to their name.
         assert "name:Nephi" in [s[2] for s in spans[verses[0].id]]
-        judges = chapter("Judges", 15)
-        assert not any(_bom_link_spans(conn, judges, da.get_verses(conn, judges)).values())
 
         view = ReadingView(conn, helaman, "Helaman 1", verses, theme.get_reading_palette("day"), "Serif", 14)
         view.resize(1200, 800)
@@ -300,6 +298,66 @@ def test_names_in_book_of_mormon_text_are_links() -> None:
         assert view._word_study_panel._name_card is not None
         assert view._word_study_panel._input.text() == "Paanchi"
         print("test_names_in_book_of_mormon_text_are_links: PASSED")
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
+
+
+def test_bible_names_are_links() -> None:
+    """Bible (and JST) names link to the Hebrew or Greek entry the KJV's
+    word tags put behind them, with the name's meaning on hover."""
+    from scriptures.ui.reading_view import ReadingView, _link_spans
+
+    tmp = Path(tempfile.mkdtemp(prefix="scriptures-word-study-"))
+    try:
+        conn = _conn(tmp)
+
+        def chapter(volume: str, book: str, number: int) -> int:
+            return conn.execute(
+                "SELECT c.id FROM chapters c JOIN books b ON b.id = c.book_id JOIN volumes v ON v.id = b.volume_id "
+                "WHERE v.slug = ? AND b.name = ? AND c.chapter_number = ?", (volume, book, number)
+            ).fetchone()[0]
+
+        # Meanings from the lexicon, following another form of the name
+        # (Greek John -> Hebrew), a people to its land, or a definition.
+        assert da.name_meaning(conn, "H85") == "father of a multitude"
+        assert da.name_meaning(conn, "H3130") == "let him add"  # "(or perhaps ...)" trimmed
+        assert da.name_meaning(conn, "G2491") == "Jehovah-favored"
+        assert da.name_meaning(conn, "H6430") == "rolling, i.e. migratory"
+        assert da.name_meaning(conn, "G5547") == "anointed"
+        assert da.name_meaning(conn, "H175") == ""  # Aaron: of uncertain derivation
+
+        genesis = chapter("holy-bible", "Genesis", 17)
+        verses = da.get_verses(conn, genesis)
+        spans = _link_spans(conn, genesis, verses)
+        verse5 = next(v for v in verses if v.verse_number == 5)
+        assert [s[2] for s in spans[verse5.id]] == [
+            "strongs:H87|Abram|Genesis 17:5", "strongs:H85|Abraham|Genesis 17:5"
+        ]
+        assert spans[verse5.id][1][3].startswith("Abraham: father of a multitude")
+        # Words the Bible also uses in lowercase aren't names: God, LORD, I.
+        verse1 = next(v for v in verses if v.verse_number == 1)
+        linked = [verse1.text[s[0]:s[1]] for s in spans[verse1.id]]
+        assert "Abram" in linked and "LORD" not in linked and "God" not in linked and "I" not in linked
+        # The JST links the names the KJV's same chapter tags.
+        jst = chapter("inspired-version", "Genesis", 17)
+        jst_verses = da.get_verses(conn, jst)
+        jst_spans = _link_spans(conn, jst, jst_verses)
+        assert any(s[2].startswith("strongs:H85|Abraham|") for spans_ in jst_spans.values() for s in spans_)
+        # The Doctrine and Covenants has no names linked (yet).
+        dc = conn.execute(
+            "SELECT c.id FROM chapters c JOIN books b ON b.id = c.book_id JOIN volumes v ON v.id = b.volume_id "
+            "WHERE v.slug = 'doctrine-and-covenants' LIMIT 1"
+        ).fetchone()[0]
+        assert not any(_link_spans(conn, dc, da.get_verses(conn, dc)).values())
+
+        # Clicking one opens its exact entry in Word Study.
+        view = ReadingView(conn, genesis, "Genesis 17", verses, theme.get_reading_palette("day"), "Serif", 14)
+        view._on_text_link_clicked("strongs:H85|Abraham|Genesis 17:5")
+        panel = view._word_study_panel
+        assert view._side_tabs.currentWidget() is panel
+        assert panel._input.text() == "Abraham" and panel._exact == ["H85"]
+        assert panel._entry._current == "H85"
+        print("test_bible_names_are_links: PASSED")
     finally:
         shutil.rmtree(tmp, ignore_errors=True)
 
@@ -351,5 +409,6 @@ if __name__ == "__main__":
     test_right_click_lookup_opens_the_tab()
     test_exact_word_in_a_verse()
     test_names_in_book_of_mormon_text_are_links()
+    test_bible_names_are_links()
     test_hebrew_calendar()
     print("All Word Study tests passed.")

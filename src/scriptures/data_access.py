@@ -1103,6 +1103,149 @@ def get_word_strongs(
     return _word_tags(conn, volume_slug, reference).get(position, [])
 
 
+@dataclass(frozen=True)
+class NameLink:
+    """A Bible name in a verse's text, linked to the lexicon entry behind
+    it (see get_bible_name_links)."""
+
+    start: int
+    end: int
+    word: str
+    strongs: str
+    meaning: str  # "father of a multitude", or "" if the lexicon gives none
+
+
+# Derivation clauses that say where a name comes from rather than what it
+# means ("from H6117", "of foreign origin") - see name_meaning().
+_NOT_A_MEANING = re.compile(
+    r"^(from|of |the same as|contracted|a primary|apparently|probably|or |rarely|a dual|by |compare|"
+    r"corresponding|for |prolong|transliterated|in the sense|i\.e|a form|an? (?:Egyptian|Persian|Chaldee|foreign)|"
+    r"patrial|patronymic|"
+    r"partial|feminine|plural|masculine|dual|a derivative|a flower|intensive|reduplicated|causative)",
+    re.IGNORECASE,
+)
+_BIBLE_LOWERCASE: set[str] | None = None
+
+
+# A derivation that only points at the same name in another form or
+# language ("of Hebrew origin (H3110)"), or a people's name at its land's
+# ("patrial from H6429") - name_meaning() follows it. It also follows a
+# reference to any other name ("probably from H1567" - Gilead, Galeed).
+_SAME_NAME = re.compile(
+    r"^(of (Hebrew|Chaldee|Aramaic) origin|a form of|the same\b|contracted for|an abbreviated form|"
+    r"by contraction|an orthographical variation|another form|patrial|patronymic|or \S+; patronymic)",
+    re.IGNORECASE,
+)
+
+
+def name_meaning(conn: sqlite3.Connection, strongs: str, _hops: int = 3) -> str:
+    """What a Bible name means, from its Strong's entry - the derivation's
+    last clause that's a meaning rather than a source: H85 "contracted
+    from H1 ...; father of a multitude" -> "father of a multitude". A name
+    that's only another form of one ("of Hebrew origin (H3110)" - Greek
+    John) takes that one's meaning; a title whose definition starts with
+    its meaning takes that (Christ: "anointed"). "" when Strong's gives
+    none ("of uncertain derivation")."""
+    row = conn.execute("SELECT derivation, definition FROM lexicon_entries WHERE strongs = ?", (strongs,)).fetchone()
+    if row is None:
+        return ""
+    derivation, definition = (row[0] or "").strip(), (row[1] or "").strip()
+    for clause in reversed([c.strip(" .") for c in derivation.split(";")]):
+        # "let him add (or perhaps simply active participle adding)" -> "let him add"
+        if len(clause) > 50:
+            clause = re.split(r" \((?:or|i\.e\.)", clause, maxsplit=1)[0]
+        if (clause and not _NOT_A_MEANING.match(clause) and not re.search(r"[HG]\d", clause)
+                and len(clause) <= 50 and not clause.lower().startswith("a primitive")
+                and clause.count("(") == clause.count(")") and not re.search(r"derivation|origin", clause)):
+            return clause
+    source = re.search(r"\b([HG]\d+)\b", derivation)
+    target_is_name = source is not None and (conn.execute(
+        "SELECT gloss FROM lexicon_entries WHERE strongs = ?", (source.group(1),)
+    ).fetchone() or ("",))[0][:1].isupper()
+    if _hops and source and source.group(1) != strongs and (_SAME_NAME.match(derivation) or target_is_name):
+        found = name_meaning(conn, source.group(1), _hops - 1)
+        if found:
+            return found
+    first = re.split(r"[,;]", definition, maxsplit=1)[0].strip(" .")
+    if (first[:1].islower() and len(first) <= 30 and not re.search(r"[HG]\d", first)
+            and not re.match(r"(a|an|the) ", first)):
+        return first
+    return ""
+
+
+def _bible_lowercase(conn: sqlite3.Connection) -> set[str]:
+    """Every word the Bible uses in lowercase - a capitalized word that's
+    also among these ("God", "Lord", "Sin") isn't treated as a name."""
+    global _BIBLE_LOWERCASE
+    if _BIBLE_LOWERCASE is None:
+        words: set[str] = set()
+        for (text,) in conn.execute(
+            "SELECT v.text FROM verses v JOIN chapters c ON c.id = v.chapter_id JOIN books b ON b.id = c.book_id "
+            "JOIN volumes vol ON vol.id = b.volume_id WHERE vol.slug = 'holy-bible'"
+        ):
+            words.update(re.findall(r"(?<![A-Za-z-])[a-z][a-z]+\b", text))
+        _BIBLE_LOWERCASE = words
+    return _BIBLE_LOWERCASE
+
+
+def get_bible_name_links(conn: sqlite3.Connection, volume_slug: str, verses: list) -> dict[int, list[NameLink]]:
+    """Each verse's names (verse id -> NameLinks), for linking them in the
+    reading view the way Book of Mormon names are. A name is a capitalized
+    word whose Strong's tag (word_tags) is a lexicon entry with a
+    capitalized gloss, and which the Bible never uses in lowercase. The JST
+    has no tags of its own, so its verses link the names the KJV's same
+    chapter tags, wherever the same spelling appears."""
+    if volume_slug not in ("holy-bible", "inspired-version") or not verses:
+        return {}
+    lowercase = _bible_lowercase(conn)
+    meanings: dict[str, str] = {}
+
+    def is_name(word: str, strongs: str) -> bool:
+        if len(word) < 2 or not word[0].isupper() or word.lower() in lowercase:
+            return False
+        row = conn.execute("SELECT gloss FROM lexicon_entries WHERE strongs = ?", (strongs,)).fetchone()
+        return bool(row and row[0][:1].isupper())
+
+    def meaning(strongs: str) -> str:
+        if strongs not in meanings:
+            meanings[strongs] = name_meaning(conn, strongs)
+        return meanings[strongs]
+
+    def tagged_names(reference: str, text: str) -> list[tuple[int, int, str, str]]:
+        found = []
+        tags = _word_tags(conn, "holy-bible", reference)
+        for position, match in enumerate(WORD_RE.finditer(text)):
+            numbers = [n for n in tags.get(position, []) if is_name(match.group(), n)]
+            if numbers:
+                found.append((match.start(), match.end(), match.group(), numbers[0]))
+        return found
+
+    links: dict[int, list[NameLink]] = {}
+    if volume_slug == "holy-bible":
+        for verse in verses:
+            links[verse.id] = [NameLink(s, e, w, n, meaning(n)) for s, e, w, n in tagged_names(verse.reference, verse.text)]
+        return links
+
+    # JST: the spellings the KJV chapter tags as names -> their entry.
+    book, _, chapter_verse = verses[0].reference.rpartition(" ")
+    chapter = int(chapter_verse.partition(":")[0])
+    spellings: dict[str, str] = {}
+    for reference, text in conn.execute(
+        "SELECT v.reference, v.text FROM verses v JOIN chapters c ON c.id = v.chapter_id "
+        "JOIN books b ON b.id = c.book_id JOIN volumes vol ON vol.id = b.volume_id "
+        "WHERE vol.slug = 'holy-bible' AND b.name = ? AND c.chapter_number = ?",
+        (book, chapter),
+    ):
+        for _s, _e, word, strongs in tagged_names(reference, text):
+            spellings.setdefault(word, strongs)
+    for verse in verses:
+        links[verse.id] = [
+            NameLink(m.start(), m.end(), m.group(), spellings[m.group()], meaning(spellings[m.group()]))
+            for m in WORD_RE.finditer(verse.text) if m.group() in spellings
+        ]
+    return links
+
+
 def get_lexicon_entry(conn: sqlite3.Connection, strongs: str) -> LexiconEntry | None:
     row = conn.execute(
         f"SELECT {_LEXICON_COLUMNS} FROM lexicon_entries WHERE strongs = ?", (strongs.upper(),)

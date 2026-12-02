@@ -45,7 +45,10 @@ In Book of Mormon chapters, every proper name (data_access.
 get_bom_name_links) and every date ("the fourth day of the first month" -
 hebrew_calendar.py) is shown in the verse-number color as a link: hovering
 shows its meaning or its month's holy days, and a plain click - not a drag
-- opens its card in the Word Study tab.
+- opens its card in the Word Study tab. Bible and JST names are links
+the same way (data_access.get_bible_name_links): each opens the Hebrew or
+Greek entry the KJV's word tags put behind it, and hovering shows what
+the name means.
 """
 
 from __future__ import annotations
@@ -87,6 +90,7 @@ from scriptures.data_access import (
     add_highlight,
     clear_highlight_range,
     get_annotated_verse_ids,
+    get_bible_name_links,
     get_bom_name_links,
     get_chapter_location,
     get_highlights,
@@ -159,7 +163,7 @@ class _VerseTextEdit(QTextEdit):
     highlight_color_requested = Signal(str)
     cross_reference_requested = Signal()
     word_lookup_requested = Signal(str, int)  # the word, and where it is in the verse
-    link_clicked = Signal(str)  # "name:Zarahemla" or "month:1:4" (day 0 = none)
+    link_clicked = Signal(str)  # "name:Zarahemla", "month:1:4" (day 0 = none), "strongs:H85|Abraham|Genesis 17:5"
     # Copy (Ctrl+C or the context menu): ReadingView copies the selection
     # across every verse it spans, not just this one's.
     copy_requested = Signal()
@@ -175,7 +179,7 @@ class _VerseTextEdit(QTextEdit):
         self.document().setDocumentMargin(0)
         self.viewport().setAutoFillBackground(False)
         self._current_highlights: list[Highlight] = []
-        # Links in this verse - Book of Mormon names and dates:
+        # Links in this verse - names, and Book of Mormon dates:
         # (start, end, target, tooltip); see link_clicked for targets.
         self._link_spans: list[tuple[int, int, str, str]] = []
         self._press_offset: int | None = None
@@ -408,14 +412,30 @@ def _original_language(conn: sqlite3.Connection, chapter_id: int) -> str | None:
     return "greek" if testament.name == "New Testament" else "hebrew"
 
 
-def _bom_link_spans(
+def _link_spans(
     conn: sqlite3.Connection, chapter_id: int, verses: list[Verse]
 ) -> dict[int, list[tuple[int, int, str, str]]]:
-    """Each verse's Book of Mormon names and dates, as (start, end, target,
-    tooltip) - in Book of Mormon chapters only; in the Bible these same
-    biblical names would just be noise."""
+    """Each verse's links, as (start, end, target, tooltip): Book of
+    Mormon names and dates in Book of Mormon chapters, and names in the
+    Bible and the JST (each to the Hebrew or Greek entry the KJV's tags
+    put behind it - data_access.get_bible_name_links)."""
     location = get_chapter_location(conn, chapter_id)
-    if location is None or location[0].slug != "book-of-mormon":
+    if location is None:
+        return {}
+    if location[0].slug in ("holy-bible", "inspired-version"):
+        names = get_bible_name_links(conn, location[0].slug, verses)
+        return {
+            verse.id: [
+                (
+                    link.start, link.end, f"strongs:{link.strongs}|{link.word}|{verse.reference}",
+                    (f"{link.word}: {link.meaning}" if link.meaning else link.word)
+                    + "\nClick to open it in Word Study",
+                )
+                for link in names.get(verse.id, [])
+            ]
+            for verse in verses
+        }
+    if location[0].slug != "book-of-mormon":
         return {}
     links = get_bom_name_links(conn)
     # Longest first, so "Anti-Nephi-Lehi" wins over "Nephi"; a hyphen counts
@@ -551,7 +571,7 @@ class ReadingView(QWidget):
         # _on_verse_drag_started/eventFilter below.
         self._drag_anchor_verse: Verse | None = None
         self._drag_anchor_offset: int = 0
-        link_spans = _bom_link_spans(conn, chapter_id, verses)
+        link_spans = _link_spans(conn, chapter_id, verses)
         for verse in verses:
             row = QHBoxLayout()
             row.setSpacing(10)
@@ -778,11 +798,17 @@ class ReadingView(QWidget):
         self._word_study_panel.look_up(word, exact=exact, reference=verse.reference if verse else None)
 
     def _on_text_link_clicked(self, target: str) -> None:
-        """A Book of Mormon name or date clicked in the text - its card in
-        Word Study."""
+        """A name or date clicked in the text - its card (or, for a Bible
+        name, its Hebrew or Greek entry) in Word Study."""
         kind, _, value = target.partition(":")
         if kind == "name":
             self._on_word_lookup_requested(value)
+        elif kind == "strongs":
+            # A Bible name: the entry the KJV's tags put behind it, as a
+            # right-click Look Up would show it.
+            strongs, word, reference = value.split("|", 2)
+            self._side_tabs.setCurrentWidget(self._word_study_panel)
+            self._word_study_panel.look_up(word, exact=[strongs], reference=reference)
         elif kind == "month":
             month, _, day = value.partition(":")
             self._side_tabs.setCurrentWidget(self._word_study_panel)
