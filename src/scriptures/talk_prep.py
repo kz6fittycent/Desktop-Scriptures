@@ -55,7 +55,7 @@ from scriptures.study_ask import (
     StudyQuestionAsker,
     StudyResult,
     StudySearch,
-    _VectorLoader,
+    load_vectors,
     snippet_keywords,
 )
 from scriptures.sync import TALK_PREP_SYNC_SETTING
@@ -722,14 +722,10 @@ class DirectionFinder(QObject):
         self._embedder.ready.connect(self._on_embedded)
         self._embedder.failed.connect(lambda _message: self._on_embedded(None))
         if not self._loaded:
-            self._loader = _VectorLoader(self)
-            self._loader.done.connect(self._on_loaded)
-            self._loader.start(study.index_path)
+            load_vectors(study.index, study.index_path).done.connect(self._on_loaded)
 
-    def _on_loaded(self, arrays) -> None:
-        if not isinstance(arrays, Exception):
-            self._study.index.adopt_arrays(arrays)
-        self._loaded = True
+    def _on_loaded(self, _arrays) -> None:
+        self._loaded = True  # load_vectors() put them into the index
         self._maybe_search()
 
     def _on_embedded(self, vector) -> None:

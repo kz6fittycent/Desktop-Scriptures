@@ -791,18 +791,54 @@ class StudySearch:
 class _VectorLoader(QObject):
     """Loads a StudyIndex's vectors on a background thread (its own sqlite
     connection - they can't cross threads), so the first search doesn't
-    stall the window. `done()` arrives on the main thread."""
+    stall the window. Get one through load_vectors(), never directly.
+
+    The loader has no parent and stays in `_LOADERS` until its thread is
+    done, so closing whatever asked for the vectors (Talk Prep, a search)
+    can't delete it mid-load. Before, the owner's deletion took the loader
+    with it, the thread's emit raised "Signal source has been deleted",
+    and the 300 MB just read was thrown away (issue #65). On finishing it
+    puts the arrays into the index itself, then emits `done(arrays or
+    exception)` on the main thread to whoever is still listening."""
 
     done = Signal(object)
+    _finished = Signal(object)  # from the thread; handled on the main thread
 
-    def start(self, index_path: Path) -> None:
+    def __init__(self, index: study_index.StudyIndex, index_path: Path):
+        super().__init__()
+        self._index = index
+        self._finished.connect(self._on_finished)
         threading.Thread(target=self._run, args=(index_path,), daemon=True).start()
 
     def _run(self, index_path: Path) -> None:
         try:
-            self.done.emit(study_index.StudyIndex.load_arrays(index_path))
-        except Exception as exc:  # noqa: BLE001 - reported, not swallowed
-            self.done.emit(exc)
+            result = study_index.StudyIndex.load_arrays(index_path)
+        except Exception as exc:  # noqa: BLE001 - handed to listeners, not swallowed
+            result = exc
+        self._finished.emit(result)
+
+    def _on_finished(self, result) -> None:
+        if _LOADERS.get(id(self._index)) is self:
+            del _LOADERS[id(self._index)]
+        if not isinstance(result, Exception) and not self._index.is_loaded():
+            self._index.adopt_arrays(result)
+        self.done.emit(result)
+
+
+# id(index) -> its loader while one runs (main thread only).
+_LOADERS: dict[int, _VectorLoader] = {}
+
+
+def load_vectors(index: study_index.StudyIndex, index_path: Path) -> _VectorLoader:
+    """The loader for `index`'s vectors: a running one if there is one, so
+    two callers share a single read. Connect `done` to a bound method of
+    a QObject (Qt drops the connection if that object goes away first),
+    not a lambda."""
+    loader = _LOADERS.get(id(index))
+    if loader is None or loader._index is not index:
+        loader = _VectorLoader(index, index_path)
+        _LOADERS[id(index)] = loader
+    return loader
 
 
 class StudyQuestionAsker(QObject):
@@ -862,13 +898,11 @@ class StudyQuestionAsker(QObject):
         # A failed embedding still leaves keyword search - carry on.
         self._embedder.failed.connect(lambda _message: self._on_embedded(None))
         if not self._loaded:
-            self._loader = _VectorLoader(self)
-            self._loader.done.connect(self._on_loaded)
-            self._loader.start(index_path)
+            load_vectors(index, index_path).done.connect(self._on_loaded)
 
-    def _on_loaded(self, arrays) -> None:
-        if not isinstance(arrays, Exception):
-            self._index.adopt_arrays(arrays)
+    def _on_loaded(self, _arrays) -> None:
+        # load_vectors() has already put them into the index (or failed:
+        # then the search loads them itself, or falls back to keywords).
         self._loaded = True
         self._maybe_search()
 

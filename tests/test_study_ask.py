@@ -368,6 +368,55 @@ def test_key_passages_from_the_chosen_topic_join_the_candidates() -> None:
         env.close()
 
 
+@_with_fake_works
+def test_vector_load_survives_its_requester_going_away() -> None:
+    """Issue #65: closing Talk Prep (or a search) while the index's
+    vectors were still loading deleted the loader, and its thread raised
+    "Signal source has been deleted". Now the load is shared, outlives
+    whoever asked, and leaves the vectors in the index."""
+    from PySide6.QtCore import QObject
+
+    env = _Env()
+    thread_errors: list = []
+    old_hook = threading.excepthook
+    threading.excepthook = lambda args: thread_errors.append(args.exc_value)
+    try:
+        assert env.build()["ok"]
+        index = si.StudyIndex(env.index_conn)
+        assert not index.is_loaded()
+        path = si.index_path_for(env.conn)
+
+        class Requester(QObject):
+            def __init__(self):
+                super().__init__()
+                self.got = []
+
+            def on_done(self, arrays):
+                self.got.append(arrays)
+
+        gone, stays = Requester(), Requester()
+        first = study_ask.load_vectors(index, path)
+        assert study_ask.load_vectors(index, path) is first  # one read, shared
+        first.done.connect(gone.on_done)
+        first.done.connect(stays.on_done)
+        gone.deleteLater()
+        del gone
+
+        loop = QEventLoop()
+        first.done.connect(lambda _arrays: loop.quit())
+        QTimer.singleShot(15_000, loop.quit)
+        loop.exec()
+
+        assert not thread_errors, thread_errors
+        assert index.is_loaded()
+        assert len(stays.got) == 1 and not isinstance(stays.got[0], Exception), stays.got
+        assert study_ask.load_vectors(index, path) is not first  # finished ones aren't reused
+        print("test_vector_load_survives_its_requester_going_away: PASSED")
+    finally:
+        threading.excepthook = old_hook
+        env.close()
+
+
 if __name__ == "__main__":
     app = QCoreApplication.instance() or QCoreApplication(sys.argv)
     test_parse_selection()
@@ -382,4 +431,5 @@ if __name__ == "__main__":
     test_every_kind_resolves_to_something_clickable()
     test_candidates_cover_every_group_and_results_follow_tier_order()
     test_key_passages_from_the_chosen_topic_join_the_candidates()
+    test_vector_load_survives_its_requester_going_away()
     print("All study ask tests passed.")

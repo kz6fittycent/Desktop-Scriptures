@@ -964,7 +964,7 @@ class StudyIndex:
     def load_arrays(index_path: Path) -> tuple:
         """The in-memory search arrays, read through a connection of its
         own - safe to call from a background thread (see
-        study_ask._VectorLoader), then hand the result to adopt_arrays()
+        study_ask.load_vectors()), then hand the result to adopt_arrays()
         on the thread that owns this StudyIndex."""
         conn = sqlite3.connect(f"file:{index_path}?mode=ro", uri=True)
         try:

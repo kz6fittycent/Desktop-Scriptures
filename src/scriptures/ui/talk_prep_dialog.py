@@ -43,7 +43,7 @@ from PySide6.QtWidgets import (
 from scriptures import talk_prep
 from scriptures.ai_client import AiConfig
 from scriptures.cfm import CfmFetcher
-from scriptures.study_ask import StudyResult, StudySearch, _VectorLoader
+from scriptures.study_ask import StudyResult, StudySearch, load_vectors
 from scriptures.ui.toggle_row import ToggleRow
 
 _WIDTH = 720
@@ -174,9 +174,7 @@ class TalkPrepDialog(QDialog):
         self._directions_waiting = False
         if self._study is not None and not self._study.index.is_loaded():
             self._loading_vectors = True
-            self._vector_loader = _VectorLoader(self)
-            self._vector_loader.done.connect(self._on_vectors_loaded)
-            self._vector_loader.start(self._study.index_path)
+            load_vectors(self._study.index, self._study.index_path).done.connect(self._on_vectors_loaded)
 
         if self._study is None:
             self._show(self._needs_index_page)
@@ -543,10 +541,8 @@ class TalkPrepDialog(QDialog):
     # Step 3: directions
     # ------------------------------------------------------------------
 
-    def _on_vectors_loaded(self, arrays) -> None:
-        if not isinstance(arrays, Exception) and not self._study.index.is_loaded():
-            self._study.index.adopt_arrays(arrays)
-        self._loading_vectors = False
+    def _on_vectors_loaded(self, _arrays) -> None:
+        self._loading_vectors = False  # load_vectors() put them into the index
         if self._directions_waiting:
             self._directions_waiting = False
             self._find_directions()
