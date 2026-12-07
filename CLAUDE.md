@@ -6,15 +6,17 @@ module docstrings; this file points at them rather than repeating them.
 
 ## Where things stand
 
-- **2.4.0 pushed 2026-12-02** (snap candidate; promote with `/promote
-  <revision> stable` on its call-for-testing issue, which also publishes
-  the Windows/macOS release). In it: names are links in the Bible, the JST,
-  and the Pearl of Great Price (Moses, Abraham, JS-Matthew), like the
-  Book of Mormon's; Book of Mormon words (ziff, cureloms, the Alma 11
-  measures); the shared study-index load (#65's crash). #65 can close
-  once it's promoted. The bug-report relay change (a report's own words
-  title it) is deployed; wrangler is logged in inside `dev`.
-- **Released: 2.3.4** (2026-10-28; snap on candidate, then promoted with
+- **Released: 2.4.0** (2026-12-07; snap revision 46, promoted from
+  call-for-testing #67; the GitHub Release published). In it: names are
+  links in the Bible, the JST, and the Pearl of Great Price (Moses,
+  Abraham, JS-Matthew), like the Book of Mormon's; Book of Mormon words
+  (ziff, cureloms, the Alma 11 measures); the shared study-index load
+  (#65's crash, closed). The 2.4.0 push's snap build had failed: pip 26.3
+  vs the gnome extension's PYTHONPATH (SDK pip 24.0); the part now clears
+  PYTHONPATH in `build-environment`. The bug-report relay change (a
+  report's own words title it) is deployed; wrangler is logged in inside
+  `dev`.
+- 2.3.4 (2026-10-28; snap on candidate, then promoted with
   `/promote <revision> stable done` on the call-for-testing issue). In it:
   a verse can get just a tag (the entry no longer closes when moving from
   the note box to the tag box); OpenRouter for the study index (its
