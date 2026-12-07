@@ -50,6 +50,12 @@ parts:
     source: .
     python-requirements:
       - requirements.txt
+    # The gnome extension puts the SDK's dist-packages (pip 24.0) on
+    # PYTHONPATH, ahead of the venv. The plugin upgrades the venv's pip, and
+    # a newer pip's bin/pip script then imports the SDK's old pip and fails
+    # (pip 26.3, 2026-12). Nothing this part builds needs the SDK's Python.
+    build-environment:
+      - PYTHONPATH: ""
     stage-packages:
       - libsqlite3-0
       - fonts-noto-color-emoji
