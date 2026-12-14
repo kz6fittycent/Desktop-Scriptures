@@ -154,17 +154,21 @@ module docstrings; this file points at them rather than repeating them.
   Each needs a database and its own study index together, from the same
   install: a fresh bundled DB and an older install's index disagree on JST
   chapter ids.
-- **The owner's AI setup** (2026-11-30, in the snap's `settings` table):
-  chat is `gemma4-e4b` from the gemma4 inference snap
-  (`http://127.0.0.1:8336/v1`; the gemma3 snap was removed 2026-11-30;
-  Talk Prep benchmark 82% on-list, 0 avoid). The snap's llama-server keeps
-  a prompt cache in RAM (8 GB default); a systemd drop-in setting
-  `LLAMA_ARG_CACHE_RAM` caps it. Embeddings are `embeddinggemma` through
-  skyfire's own Ollama (`http://localhost:11434/v1`), with the full
-  embeddinggemma study index restored from `backups/`. The previous
-  Groq/Gemini settings are saved in
-  `backups/ai-settings-groq-gemini-2026-11-30.json`. The snap's data is in
-  `~/snap/desktop-scriptures/common/`.
+- **The owner's AI setup** (2026-12-14, in the snap's `settings` table):
+  chat is `qwen4-35b-a3b` (Qwen4 35B-A3B, Unsloth UD-IQ4_XS) through
+  llama-swap on skyfire (`http://127.0.0.1:8336/v1`, a systemd user
+  service; config `~/.config/llama-swap/config.yaml`). llama-swap loads a
+  model on request and unloads it after an hour idle; `gemma4-e4b` is still
+  served there too (switching costs a reload). Talk Prep benchmark
+  2026-12-14: Qwen4 and gemma4 identical, 63/77 on-list (82%), 0 avoid,
+  coverage 62/189; Qwen4 ~28 s/topic vs ~19 s. The gemma4 snap's services
+  are disabled (snap kept). Before the switch: DB backup
+  `backups/scriptures-before-qwen4-2026-12-14.db` (ai_model was
+  `gemma4-e4b`). Embeddings are `embeddinggemma` through skyfire's own
+  Ollama (`http://localhost:11434/v1`), with the full embeddinggemma study
+  index restored from `backups/`. The previous Groq/Gemini settings are
+  saved in `backups/ai-settings-groq-gemini-2026-11-30.json`. The snap's
+  data is in `~/snap/desktop-scriptures/common/`.
 - **Hosted free embeddings don't work for a full index.** Gemini's free tier
   (`gemini-embedding-2`) counts each input text as a request (1,000/day), so
   ~94k pieces take ~95 days. Groq has no embedding models. Keep embeddings
