@@ -48,7 +48,10 @@ module docstrings; this file points at them rather than repeating them.
    - Winget `kz6fittycent.DesktopScriptures`: first version submitted by
      hand as microsoft/winget-pkgs#464157 (hand-written 1.12.0 manifests,
      schema-validated; fork kz6fittycent/winget-pkgs). The owner must
-     accept Microsoft's CLA on the PR. Once merged, add the Winget line
+     accept Microsoft's CLA on the PR (done). 2026-12-14: moderator asked for
+     a privacy policy (policy 1.5.1); added `PRIVACY.md` and `PrivacyUrl` on
+     the PR branch, replied. Keep PRIVACY.md current when data flows change.
+     Once merged, add the Winget line
      to README/wiki; from then on desktop-builds.yml's `winget` job
      submits each release (WINGET_TOKEN: classic, public_repo, never
      expires). The 2.3.4 run's winget job failed only because the
