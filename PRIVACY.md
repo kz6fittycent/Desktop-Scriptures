@@ -48,12 +48,23 @@ for you, and nothing about you is sent beyond your IP address.
 
 Switch off: **Menu → View → Check for App Updates**.
 
-### Church News headline (off by default)
+### Landing-page extras and the Conference reminder (off by default)
 
-If you turn it on, the app fetches the latest headline from Church News'
-public RSS feed (thechurchnews.com).
+Each of these is its own toggle under **Menu → View**, off until you turn it
+on. When on, the app reads a public page and sends nothing about you beyond
+your IP address:
 
-Switch on or off: **Menu → View → Show Church News Headline**.
+- **Show Church News Headline:** the latest headline from Church News'
+  public RSS feed (thechurchnews.com).
+- **Show Come Follow Me Helper:** this year's Come Follow Me manual page on
+  churchofjesuschrist.org, to show this week's lesson and scripture block.
+- **Show Inspirational Message:** the featured message on
+  churchofjesuschrist.org's homepage.
+- **Show General Conference Reminder:** the broadcasts page on
+  churchofjesuschrist.org, only in the weeks before a Conference, for the
+  announced dates.
+
+The Temple Recommend and Family History reminders don't use the network.
 
 ### Voice downloads (only when you ask)
 
