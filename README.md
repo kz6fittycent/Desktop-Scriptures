@@ -23,7 +23,7 @@ A Welcome window on first launch walks through the optional parts.
 
 ## Privacy
 
-The app reads and studies fully offline. It contacts nothing until you switch a feature on, with one exception: about once a day it checks this project's GitHub for new talk and article citations (switch it off under **Menu → View → Download New Talks and Articles**). The Windows and macOS versions also check GitHub about once a day for a newer release, to show an **Update Available** button (switch it off under **Menu → View → Check for App Updates**); nothing is downloaded for you. **Menu → Help → Report a Bug...** sends nothing until you click Submit; it then posts your note and the app's technical log (never your notes or Journal) as a public issue on this project's GitHub.
+The app reads and studies fully offline. It contacts nothing until you switch a feature on, with one exception: about once a day it checks this project's GitHub for new talk and article citations (switch it off under **Menu → View → Download New Talks and Articles**). The Windows and macOS versions also check GitHub about once a day for a newer release, to show an **Update Available** button (switch it off under **Menu → View → Check for App Updates**); nothing is downloaded for you. **Menu → Help → Report a Bug...** sends nothing until you click Submit; it then posts your note and the app's technical log (never your notes or Journal) as a public issue on this project's GitHub. The full [privacy policy](PRIVACY.md) covers sync, the AI features, and how to delete your data.
 
 ## Sources and credits
 

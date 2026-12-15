@@ -14,6 +14,7 @@ on:
     # (THIRD_PARTY_LICENSES.md is not here - the snap ships it.)
     paths-ignore:
       - README.md
+      - PRIVACY.md
       - CLAUDE.md
       - docs/**
       - packaging/**

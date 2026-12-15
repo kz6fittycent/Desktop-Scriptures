@@ -25,6 +25,7 @@ on:
     # packaging/ isn't here: the spec and installer script are build input.)
     paths-ignore:
       - README.md
+      - PRIVACY.md
       - CLAUDE.md
       - docs/**
       - packaging/README.md
